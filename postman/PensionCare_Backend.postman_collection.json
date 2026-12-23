@@ -1,0 +1,2255 @@
+{
+  "info": {
+    "_postman_id": "a93e6120-2d4d-4d62-9756-b38c67251e90",
+    "name": "MMRDA PensionCare Backend API",
+    "description": "Complete Postman collection for pensioncarebackend (Node.js + Express + MSSQL).\n\nWorkflow tips:\n1. Select the 'PensionCare Local' environment.\n2. Auth is unified & tabless (role resolved automatically from dbo.users via mobile number). Run Send OTP + Verify OTP.\n3. In Admin -> Update Verification Window, set forceOpen: true when testing outside Nov 1–30.\n4. Applications: Confirm Form -> (Optional Aadhaar QR OR Submit directly with aadhaarUnverifiedReason) -> Admin Review -> Accountant Clearance.\n5. Nominees: Pensioner adds 1 active nominee -> Admin transfers Family Pension upon demise.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "00. Health",
+      "item": [
+        {
+          "name": "Health Check",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/health",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "health"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "01. Auth",
+      "item": [
+        {
+          "name": "Send OTP (Unified / Tabless)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "try {",
+                  "  const res = pm.response.json();",
+                  "  if (res && res.data && res.data.transactionId) {",
+                  "    pm.environment.set('otpTransactionId', res.data.transactionId); pm.collectionVariables.set('otpTransactionId', res.data.transactionId);",
+                  "  }",
+                  "} catch (e) {}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"mobileNumber\": \"{{userMobile}}\",\n  \"countryCode\": \"+91\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/send-otp",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "send-otp"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Resend OTP",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "try {",
+                  "  const res = pm.response.json();",
+                  "  if (res && res.data && res.data.transactionId) {",
+                  "    pm.environment.set('otpTransactionId', res.data.transactionId); pm.collectionVariables.set('otpTransactionId', res.data.transactionId);",
+                  "  }",
+                  "} catch (e) {}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"mobileNumber\": \"{{userMobile}}\",\n  \"transactionId\": \"{{otpTransactionId}}\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/resend-otp",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "resend-otp"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Verify OTP (Pensioner)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "try {",
+                  "  const res = pm.response.json();",
+                  "  if (res && res.data && res.data.accessToken) {",
+                  "    pm.environment.set('accessToken', res.data.accessToken); pm.collectionVariables.set('accessToken', res.data.accessToken);",
+                  "    pm.environment.set('userToken', res.data.accessToken); pm.collectionVariables.set('userToken', res.data.accessToken);",
+                  "    if (res.data.refreshToken) pm.environment.set('refreshToken', res.data.refreshToken); pm.collectionVariables.set('refreshToken', res.data.refreshToken);",
+                  "  }",
+                  "} catch (e) {}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"mobileNumber\": \"{{userMobile}}\",\n  \"otp\": \"{{testOtp}}\",\n  \"transactionId\": \"{{otpTransactionId}}\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/verify-otp",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "verify-otp"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Verify OTP (Admin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "try {",
+                  "  const res = pm.response.json();",
+                  "  if (res && res.data && res.data.accessToken) {",
+                  "    pm.environment.set('accessToken', res.data.accessToken); pm.collectionVariables.set('accessToken', res.data.accessToken);",
+                  "    pm.environment.set('adminToken', res.data.accessToken); pm.collectionVariables.set('adminToken', res.data.accessToken);",
+                  "    if (res.data.refreshToken) pm.environment.set('refreshToken', res.data.refreshToken); pm.collectionVariables.set('refreshToken', res.data.refreshToken);",
+                  "  }",
+                  "} catch (e) {}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"mobileNumber\": \"{{adminMobile}}\",\n  \"otp\": \"{{testOtp}}\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/verify-otp",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "verify-otp"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Verify OTP (Accountant)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "try {",
+                  "  const res = pm.response.json();",
+                  "  if (res && res.data && res.data.accessToken) {",
+                  "    pm.environment.set('accessToken', res.data.accessToken); pm.collectionVariables.set('accessToken', res.data.accessToken);",
+                  "    pm.environment.set('accountantToken', res.data.accessToken); pm.collectionVariables.set('accountantToken', res.data.accessToken);",
+                  "    if (res.data.refreshToken) pm.environment.set('refreshToken', res.data.refreshToken); pm.collectionVariables.set('refreshToken', res.data.refreshToken);",
+                  "  }",
+                  "} catch (e) {}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"mobileNumber\": \"{{accountantMobile}}\",\n  \"otp\": \"{{testOtp}}\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/verify-otp",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "verify-otp"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Refresh Session Token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "try {",
+                  "  const res = pm.response.json();",
+                  "  if (res && res.data && res.data.accessToken) {",
+                  "    pm.environment.set('accessToken', res.data.accessToken); pm.collectionVariables.set('accessToken', res.data.accessToken);",
+                  "    if (res.data.refreshToken) pm.environment.set('refreshToken', res.data.refreshToken); pm.collectionVariables.set('refreshToken', res.data.refreshToken);",
+                  "  }",
+                  "} catch (e) {}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refreshToken\": \"{{refreshToken}}\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/refresh",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "refresh"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Validate Session",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/session",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "session"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/logout",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "logout"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "02. Config & Lookups",
+      "item": [
+        {
+          "name": "Get Verification Window",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/config/verification-window",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "config",
+                "verification-window"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Support Info",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/config/support",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "config",
+                "support"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Announcements",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/announcements",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "announcements"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get States",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/config/states",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "config",
+                "states"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Cities by State",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/config/cities?stateId={{stateId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "config",
+                "cities"
+              ],
+              "query": [
+                {
+                  "key": "stateId",
+                  "value": "{{stateId}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get FAQs",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/config/faqs",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "config",
+                "faqs"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "03. Pensioner",
+      "auth": {
+        "type": "bearer",
+        "bearer": [
+          {
+            "key": "token",
+            "value": "{{userToken}}",
+            "type": "string"
+          }
+        ]
+      },
+      "item": [
+        {
+          "name": "Get Dashboard",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/pensioner/dashboard",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "pensioner",
+                "dashboard"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Profile",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/pensioner/profile",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "pensioner",
+                "profile"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update Profile",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"John Doe\",\n  \"dob\": \"1960-01-01\",\n  \"gender\": \"Male\",\n  \"department\": \"MMRDA\",\n  \"designation\": \"Officer\",\n  \"email\": \"john.doe@example.com\",\n  \"state\": \"Maharashtra\",\n  \"city\": \"Mumbai\",\n  \"address\": \"Bandra Kurla Complex, Mumbai\",\n  \"pincode\": \"400051\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/pensioner/profile",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "pensioner",
+                "profile"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Send Change Mobile OTP",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"newMobileNumber\": \"{{newMobileNumber}}\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/pensioner/change-mobile/send-otp",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "pensioner",
+                "change-mobile",
+                "send-otp"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Verify & Submit Change Mobile Request",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "try {",
+                  "  const res = pm.response.json();",
+                  "  if (res && res.data && res.data.changeRequestId) {",
+                  "    pm.environment.set('changeRequestId', String(res.data.changeRequestId));",
+                  "  }",
+                  "} catch (e) {}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"newMobileNumber\": \"{{newMobileNumber}}\",\n  \"otp\": \"{{testOtp}}\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/pensioner/change-mobile/verify",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "pensioner",
+                "change-mobile",
+                "verify"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List My Change Mobile Requests",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/pensioner/change-mobile/requests",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "pensioner",
+                "change-mobile",
+                "requests"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Notifications",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/pensioner/notifications",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "pensioner",
+                "notifications"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Mark Notification Read",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/pensioner/notifications/{{notificationId}}/read",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "pensioner",
+                "notifications",
+                "{{notificationId}}",
+                "read"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Mark All Notifications Read",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/pensioner/notifications/read-all",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "pensioner",
+                "notifications",
+                "read-all"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get My Nominee",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/pensioner/nominee",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "pensioner",
+                "nominee"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Register / Update Nominee",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nomineeName\": \"Savita Pawar\",\n  \"relationship\": \"Spouse\",\n  \"mobileNumber\": \"{{nomineeMobile}}\",\n  \"email\": \"savita.pawar@example.com\",\n  \"dob\": \"1965-05-15\",\n  \"gender\": \"Female\",\n  \"aadhaar\": \"451289341122\",\n  \"pan\": \"ABCDE1234K\",\n  \"bank\": {\n    \"accountHolderName\": \"Savita Pawar\",\n    \"accountNumber\": \"309812340011\",\n    \"bankName\": \"State Bank of India\",\n    \"branchName\": \"BKC Mumbai\",\n    \"ifscCode\": \"SBIN0004321\",\n    \"accountType\": \"Savings\"\n  },\n  \"address\": {\n    \"state\": \"Maharashtra\",\n    \"city\": \"Mumbai\",\n    \"address\": \"Bandra East, Mumbai\",\n    \"pincode\": \"400051\"\n  }\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/pensioner/nominee",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "pensioner",
+                "nominee"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Remove Active Nominee",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/pensioner/nominee",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "pensioner",
+                "nominee"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "04. Applications (Life Verification)",
+      "auth": {
+        "type": "bearer",
+        "bearer": [
+          {
+            "key": "token",
+            "value": "{{userToken}}",
+            "type": "string"
+          }
+        ]
+      },
+      "item": [
+        {
+          "name": "Get Current Year Application",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "try {",
+                  "  const res = pm.response.json();",
+                  "  if (res && res.data && res.data.applicationNumber) {",
+                  "    pm.environment.set('applicationNumber', res.data.applicationNumber); pm.collectionVariables.set('applicationNumber', res.data.applicationNumber);",
+                  "  }",
+                  "} catch (e) {}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/pensioner/applications/current",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "pensioner",
+                "applications",
+                "current"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Verification History",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/pensioner/applications/history",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "pensioner",
+                "applications",
+                "history"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Save Application as Draft",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "try {",
+                  "  const res = pm.response.json();",
+                  "  if (res && res.data && res.data.applicationNumber) {",
+                  "    pm.environment.set('applicationNumber', res.data.applicationNumber); pm.collectionVariables.set('applicationNumber', res.data.applicationNumber);",
+                  "  }",
+                  "} catch (e) {}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"bank\": {\n    \"accountHolderName\": \"John Doe\",\n    \"accountNumber\": \"123456789012\",\n    \"bankName\": \"State Bank of India\",\n    \"branchName\": \"Mumbai Main Branch\",\n    \"ifscCode\": \"SBIN0001234\",\n    \"accountType\": \"Savings\"\n  },\n  \"employmentOption\": \"no\",\n  \"remarriageOption\": \"no\",\n  \"declarationAccepted\": false,\n  \"place\": \"Mumbai\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/pensioner/applications/draft",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "pensioner",
+                "applications",
+                "draft"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Confirm Form & Proceed to Aadhaar",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "try {",
+                  "  const res = pm.response.json();",
+                  "  if (res && res.data && res.data.applicationNumber) {",
+                  "    pm.environment.set('applicationNumber', res.data.applicationNumber); pm.collectionVariables.set('applicationNumber', res.data.applicationNumber);",
+                  "  }",
+                  "} catch (e) {}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"bank\": {\n    \"accountHolderName\": \"John Doe\",\n    \"accountNumber\": \"123456789012\",\n    \"confirmAccountNumber\": \"123456789012\",\n    \"bankName\": \"State Bank of India\",\n    \"branchName\": \"Mumbai Main Branch\",\n    \"ifscCode\": \"SBIN0001234\",\n    \"accountType\": \"Savings\"\n  },\n  \"employmentOption\": \"no\",\n  \"employmentDetails\": null,\n  \"remarriageOption\": \"no\",\n  \"remarriageDate\": null,\n  \"declarationAccepted\": true,\n  \"place\": \"Mumbai\",\n  \"declarationDate\": \"2026-11-12\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/pensioner/applications/confirm",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "pensioner",
+                "applications",
+                "confirm"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Submit Application (After Aadhaar Verified)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/pensioner/applications/{{applicationNumber}}/submit",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "pensioner",
+                "applications",
+                "{{applicationNumber}}",
+                "submit"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Submit Application Without Aadhaar (With Issue Reason)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"aadhaarUnverifiedReason\": \"Aadhaar FaceRD app repeatedly failing on device\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/pensioner/applications/{{applicationNumber}}/submit",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "pensioner",
+                "applications",
+                "{{applicationNumber}}",
+                "submit"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Application Details",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/pensioner/applications/{{applicationNumber}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "pensioner",
+                "applications",
+                "{{applicationNumber}}"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "05. Aadhaar QR Verification",
+      "auth": {
+        "type": "bearer",
+        "bearer": [
+          {
+            "key": "token",
+            "value": "{{userToken}}",
+            "type": "string"
+          }
+        ]
+      },
+      "item": [
+        {
+          "name": "Generate Aadhaar QR",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "try {",
+                  "  const res = pm.response.json();",
+                  "  if (res && res.data && res.data.transactionId) {",
+                  "    pm.environment.set('aadhaarTransactionId', res.data.transactionId); pm.collectionVariables.set('aadhaarTransactionId', res.data.transactionId);",
+                  "  }",
+                  "} catch (e) {}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"applicationId\": \"{{applicationNumber}}\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/aadhaar/qr/generate",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "aadhaar",
+                "qr",
+                "generate"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Regenerate Aadhaar QR",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "try {",
+                  "  const res = pm.response.json();",
+                  "  if (res && res.data && res.data.transactionId) {",
+                  "    pm.environment.set('aadhaarTransactionId', res.data.transactionId); pm.collectionVariables.set('aadhaarTransactionId', res.data.transactionId);",
+                  "  }",
+                  "} catch (e) {}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"applicationId\": \"{{applicationNumber}}\",\n  \"previousTransactionId\": \"{{aadhaarTransactionId}}\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/aadhaar/qr/regenerate",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "aadhaar",
+                "qr",
+                "regenerate"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Check Aadhaar Verification Status",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/aadhaar/status/{{aadhaarTransactionId}}?simulate=verified",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "aadhaar",
+                "status",
+                "{{aadhaarTransactionId}}"
+              ],
+              "query": [
+                {
+                  "key": "simulate",
+                  "value": "verified",
+                  "description": "Mock mode only (non-production): verified | failed"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Provider Webhook Callback",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"transactionId\": \"{{aadhaarTransactionId}}\",\n  \"status\": \"VERIFIED\",\n  \"failureReason\": null\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/aadhaar/callback",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "aadhaar",
+                "callback"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "06. Admin",
+      "auth": {
+        "type": "bearer",
+        "bearer": [
+          {
+            "key": "token",
+            "value": "{{adminToken}}",
+            "type": "string"
+          }
+        ]
+      },
+      "item": [
+        {
+          "name": "Admin Dashboard",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/dashboard?year={{year}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "dashboard"
+              ],
+              "query": [
+                {
+                  "key": "year",
+                  "value": "{{year}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List Applications",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/applications?year={{year}}&page=1&limit=25",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "applications"
+              ],
+              "query": [
+                {
+                  "key": "year",
+                  "value": "{{year}}"
+                },
+                {
+                  "key": "status",
+                  "value": "PENDING_APPROVAL",
+                  "disabled": true
+                },
+                {
+                  "key": "search",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "25"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Application Detail",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/applications/{{applicationNumber}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "applications",
+                "{{applicationNumber}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Review Application (Approve / Reject)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"decision\": \"APPROVED\",\n  \"remarks\": \"Verified and approved\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/applications/{{applicationNumber}}/review",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "applications",
+                "{{applicationNumber}}",
+                "review"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List Mobile Change Requests",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/change-requests?status=PENDING",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "change-requests"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "PENDING"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Review Mobile Change Request",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"decision\": \"APPROVED\",\n  \"rejectedReason\": null\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/change-requests/{{changeRequestId}}/review",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "change-requests",
+                "{{changeRequestId}}",
+                "review"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List Employees",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/employees?page=1&limit=25",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "employees"
+              ],
+              "query": [
+                {
+                  "key": "search",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "25"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create / Update Employee",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": 0,\n  \"employeeId\": \"{{employeeId}}\",\n  \"employeeName\": \"John Doe\",\n  \"mobileNumber\": \"{{userMobile}}\",\n  \"email\": \"john.doe@mmrda.gov.in\",\n  \"aadhaar\": \"123456789012\",\n  \"pan\": \"ABCDE1234F\",\n  \"dob\": \"1960-01-01\",\n  \"retirementDate\": \"2020-01-01\",\n  \"designation\": \"Officer\",\n  \"pensionType\": \"Superannuation\",\n  \"department\": \"MMRDA\",\n  \"gender\": \"Male\",\n  \"status\": \"Active\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/employees",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "employees"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Employee Nominee",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/employees/{{employeeId}}/nominee",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "employees",
+                "{{employeeId}}",
+                "nominee"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Transfer Pension to Nominee (Family Pension)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"deathDate\": \"2026-12-20\",\n  \"remarks\": \"MCGM Death Certificate verified\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/employees/{{employeeId}}/transfer-nominee",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "employees",
+                "{{employeeId}}",
+                "transfer-nominee"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Temporary Disable / Enable Employee",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"isActive\": false,\n  \"inactiveReason\": \"Administrative Decision\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/employees/{{employeeId}}/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "employees",
+                "{{employeeId}}",
+                "status"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Add / Update Spouse Nominee for Employee",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nomineeName\": \"Sunita Deshmukh\",\n  \"relationship\": \"Spouse\",\n  \"mobileNumber\": \"{{nomineeMobile}}\",\n  \"aadhaar\": \"987654321012\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/employees/{{employeeId}}/nominee",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "employees",
+                "{{employeeId}}",
+                "nominee"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Remove Employee Nominee",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/employees/{{employeeId}}/nominee",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "employees",
+                "{{employeeId}}",
+                "nominee"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List Admins & Accountants",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "users"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create / Update Admin or Accountant",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"targetUserId\": 0,\n  \"fullName\": \"Accountant User\",\n  \"mobileNo\": \"{{accountantMobile}}\",\n  \"userGroupId\": 3,\n  \"employeeId\": \"ACC-001\",\n  \"isActive\": true\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "users"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update Verification Window Config",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"startMmDd\": \"11-01\",\n  \"endMmDd\": \"11-30\",\n  \"forceOpen\": true,\n  \"autoApproveAfterAadhaar\": false,\n  \"remarriageExemptAge\": 60\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/config/verification-window",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "config",
+                "verification-window"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create Announcement",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "try {",
+                  "  const res = pm.response.json();",
+                  "  if (res && res.data && res.data.announcementId) {",
+                  "    pm.environment.set('announcementId', String(res.data.announcementId));",
+                  "  }",
+                  "} catch (e) {}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Life Verification Reminder\",\n  \"message\": \"Please submit your annual life verification before November 30.\",\n  \"isActive\": true,\n  \"expiresOn\": null\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/announcements",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "announcements"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Deactivate Announcement",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/announcements/{{announcementId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "announcements",
+                "{{announcementId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create FAQ",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "try {",
+                  "  const res = pm.response.json();",
+                  "  if (res && res.data && res.data.faqId) {",
+                  "    pm.environment.set('faqId', String(res.data.faqId));",
+                  "  }",
+                  "} catch (e) {}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"questionEn\": \"How long does Admin approval take?\",\n  \"questionMr\": \"प्रशासकीय मंजुरीसाठी किती वेळ लागतो?\",\n  \"answerEn\": \"Applications are typically reviewed within 3–5 working days after Aadhaar verification.\",\n  \"answerMr\": \"आधार पडताळणीनंतर साधारण ३ ते ५ कामकाजाच्या दिवसांत अर्जाची तपासणी केली जाते.\",\n  \"sortOrder\": 4,\n  \"isActive\": true\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/faqs",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "faqs"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update FAQ",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"questionEn\": \"How long does Admin approval take?\",\n  \"questionMr\": \"प्रशासकीय मंजुरीसाठी किती वेळ लागतो?\",\n  \"answerEn\": \"Applications are reviewed within 3–5 working days after submission.\",\n  \"answerMr\": \"अर्ज सादर केल्यानंतर ३ ते ५ कामकाजाच्या दिवसांत तपासणी केली जाते.\",\n  \"sortOrder\": 4,\n  \"isActive\": true\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/faqs/{{faqId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "faqs",
+                "{{faqId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete FAQ",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/faqs/{{faqId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "faqs",
+                "{{faqId}}"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "07. Accountant",
+      "auth": {
+        "type": "bearer",
+        "bearer": [
+          {
+            "key": "token",
+            "value": "{{accountantToken}}",
+            "type": "string"
+          }
+        ]
+      },
+      "item": [
+        {
+          "name": "Accountant Dashboard",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/accountant/dashboard?year={{year}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "accountant",
+                "dashboard"
+              ],
+              "query": [
+                {
+                  "key": "year",
+                  "value": "{{year}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "List Verified / Approved Applications",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/accountant/applications?year={{year}}&status=APPROVED&page=1&limit=50",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "accountant",
+                "applications"
+              ],
+              "query": [
+                {
+                  "key": "year",
+                  "value": "{{year}}"
+                },
+                {
+                  "key": "status",
+                  "value": "APPROVED"
+                },
+                {
+                  "key": "search",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "50"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Export Pension Clearance CSV",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/accountant/reports/export?year={{year}}&status=APPROVED",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "accountant",
+                "reports",
+                "export"
+              ],
+              "query": [
+                {
+                  "key": "year",
+                  "value": "{{year}}"
+                },
+                {
+                  "key": "status",
+                  "value": "APPROVED"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Record Accountant Clearance",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"decision\": \"CLEARED\",\n  \"remarks\": \"Verified for monthly pension disbursement\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/accountant/applications/{{applicationNumber}}/clearance",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "accountant",
+                "applications",
+                "{{applicationNumber}}",
+                "clearance"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "09. CMS Master Data",
+      "item": [
+        {
+          "name": "Get Public Active Master Data",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/config/master-data",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "config",
+                "master-data"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Admin List CMS Categories",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/cms/categories",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "cms",
+                "categories"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Admin List Values for Category",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/cms/categories/1/values",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "cms",
+                "categories",
+                "1",
+                "values"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Admin Create CMS Value",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"categoryId\": 3,\n  \"valueCode\": \"SECURITY\",\n  \"valueLabel\": \"Security & Vigilance\",\n  \"valueLabelMr\": \"सुरक्षा व दक्षता\",\n  \"displayOrder\": 9,\n  \"isActive\": true\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/cms/values",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "cms",
+                "values"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5000",
+      "type": "string"
+    },
+    {
+      "key": "userMobile",
+      "value": "9168277239",
+      "type": "string"
+    },
+    {
+      "key": "adminMobile",
+      "value": "9876543211",
+      "type": "string"
+    },
+    {
+      "key": "accountantMobile",
+      "value": "9876543212",
+      "type": "string"
+    },
+    {
+      "key": "newMobileNumber",
+      "value": "9876543299",
+      "type": "string"
+    },
+    {
+      "key": "nomineeMobile",
+      "value": "9876543245",
+      "type": "string"
+    },
+    {
+      "key": "employeeId",
+      "value": "EMP001",
+      "type": "string"
+    },
+    {
+      "key": "testOtp",
+      "value": "123456",
+      "type": "string"
+    },
+    {
+      "key": "otpTransactionId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "accessToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "refreshToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "userToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "adminToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "accountantToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "year",
+      "value": "2026",
+      "type": "string"
+    },
+    {
+      "key": "stateId",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "applicationNumber",
+      "value": "ALV2026/000001",
+      "type": "string"
+    },
+    {
+      "key": "aadhaarTransactionId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "changeRequestId",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "announcementId",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "notificationId",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "faqId",
+      "value": "1",
+      "type": "string"
+    }
+  ]
+}
