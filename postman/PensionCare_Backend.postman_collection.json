@@ -1894,7 +1894,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"success\": true,\n  \"message\": \"Success\",\n  \"data\": {\n    \"name\": \"Rajesh Kumar\",\n    \"employeeId\": \"EMP001\",\n    \"role\": \"Pensioner (Retired)\",\n    \"mobileNumber\": \"9168277239\",\n    \"email\": \"rajesh.kumar@example.com\",\n    \"dateOfBirth\": \"15 May 1962\",\n    \"dobIso\": \"1962-05-15\",\n    \"age\": 64,\n    \"isRemarriageExempt\": true,\n    \"isMarriedAfter60\": false,\n    \"marriageDate\": null,\n    \"nomineeEligible\": true,\n    \"nomineeIneligibleReason\": null,\n    \"gender\": \"Male\",\n    \"maskedAadhaar\": \"XXXX-XXXX-9012\",\n    \"panNumber\": \"XXXXX1234F\",\n    \"department\": \"Engineering\",\n    \"designation\": \"Senior Engineer\",\n    \"retirementDate\": \"31 May 2022\",\n    \"retirementDateIso\": \"2022-05-31\",\n    \"pensionType\": \"Superannuation\",\n    \"accountStatus\": \"Active\",\n    \"bank\": {\n      \"accountHolderName\": \"Rajesh Kumar\",\n      \"accountNumberMasked\": \"XXXXXXXX7890\",\n      \"accountNumber\": \"123456787890\",\n      \"bankName\": \"State Bank of India\",\n      \"branchName\": \"BKC Mumbai\",\n      \"ifscCode\": \"SBIN0004321\",\n      \"accountType\": \"Savings\"\n    },\n    \"address\": {\n      \"state\": \"Maharashtra\",\n      \"city\": \"Mumbai\",\n      \"address\": \"Flat 402, Bandra East\",\n      \"pincode\": \"400051\"\n    }\n  }\n}"
+              "body": "{\n  \"success\": true,\n  \"message\": \"Success\",\n  \"data\": {\n    \"name\": \"Rajesh Kumar\",\n    \"employeeId\": \"EMP001\",\n    \"role\": \"Pensioner (Retired)\",\n    \"mobileNumber\": \"9168277239\",\n    \"email\": \"rajesh.kumar@example.com\",\n    \"dateOfBirth\": \"15 May 1962\",\n    \"dobIso\": \"1962-05-15\",\n    \"age\": 64,\n    \"isRemarriageExempt\": true,\n    \"isMarriedAfter60\": false,\n    \"marriageDate\": null,\n    \"nomineeEligible\": true,\n    \"nomineeIneligibleReason\": null,\n    \"gender\": \"Male\",\n    \"maskedAadhaar\": \"XXXX-XXXX-9012\",\n    \"panNumber\": \"ABCDE1234F\",\n    \"department\": \"Engineering\",\n    \"designation\": \"Senior Engineer\",\n    \"retirementDate\": \"31 May 2022\",\n    \"retirementDateIso\": \"2022-05-31\",\n    \"pensionType\": \"Superannuation\",\n    \"accountStatus\": \"Active\",\n    \"bank\": {\n      \"accountHolderName\": \"Rajesh Kumar\",\n      \"accountNumberMasked\": \"123456787890\",\n      \"accountNumber\": \"123456787890\",\n      \"bankName\": \"State Bank of India\",\n      \"branchName\": \"BKC Mumbai\",\n      \"ifscCode\": \"SBIN0004321\",\n      \"accountType\": \"Savings\"\n    },\n    \"address\": {\n      \"state\": \"Maharashtra\",\n      \"city\": \"Mumbai\",\n      \"address\": \"Flat 402, Bandra East\",\n      \"pincode\": \"400051\"\n    }\n  }\n}"
             },
             {
               "name": "401 Unauthorized — Missing / Invalid Session",
@@ -2223,6 +2223,46 @@
               ],
               "cookie": [],
               "body": "{\n  \"success\": false,\n  \"code\": \"MOBILE_ALREADY_IN_USE\",\n  \"message\": \"This mobile number is already registered with another user.\"\n}"
+            },
+            {
+              "name": "409 Conflict — Pending Request Exists",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"newMobileNumber\": \"{{newMobileNumber}}\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/pensioner/change-mobile/send-otp",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "pensioner",
+                    "change-mobile",
+                    "send-otp"
+                  ]
+                }
+              },
+              "status": "Conflict",
+              "code": 409,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": false,\n  \"code\": \"PENDING_CHANGE_REQUEST_EXISTS\",\n  \"message\": \"A pending mobile number change request already exists for this number.\"\n}"
             }
           ]
         },
@@ -2390,6 +2430,46 @@
               ],
               "cookie": [],
               "body": "{\n  \"success\": false,\n  \"code\": \"MOBILE_ALREADY_IN_USE\",\n  \"message\": \"This mobile number is already registered with another user.\"\n}"
+            },
+            {
+              "name": "409 Conflict — Pending Request Exists",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"newMobileNumber\": \"{{newMobileNumber}}\",\n  \"otp\": \"{{testOtp}}\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/pensioner/change-mobile/verify",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "pensioner",
+                    "change-mobile",
+                    "verify"
+                  ]
+                }
+              },
+              "status": "Conflict",
+              "code": 409,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": false,\n  \"code\": \"PENDING_CHANGE_REQUEST_EXISTS\",\n  \"message\": \"A pending mobile number change request already exists for this number.\"\n}"
             }
           ]
         },
@@ -2776,7 +2856,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"success\": true,\n  \"message\": \"Success\",\n  \"data\": {\n    \"nomineeId\": 12,\n    \"employeeId\": \"EMP001\",\n    \"nomineeName\": \"Sunita Deshmukh\",\n    \"relationship\": \"Spouse\",\n    \"mobileNumber\": \"9876543245\",\n    \"email\": \"sunita.deshmukh@example.com\",\n    \"dateOfBirth\": \"15 May 1965\",\n    \"dobIso\": \"1965-05-15\",\n    \"gender\": \"Female\",\n    \"maskedAadhaar\": \"XXXX-XXXX-1012\",\n    \"hasAadhaar\": true,\n    \"panNumber\": \"XXXXX1234K\",\n    \"status\": \"ACTIVE\",\n    \"bank\": {\n      \"accountHolderName\": \"Sunita Deshmukh\",\n      \"bankName\": \"State Bank of India\",\n      \"branchName\": \"BKC Mumbai\",\n      \"accountNumberMasked\": \"XXXXXXXX0011\",\n      \"ifscCode\": \"SBIN0004321\",\n      \"accountType\": \"Savings\"\n    },\n    \"address\": {\n      \"state\": \"Maharashtra\",\n      \"city\": \"Mumbai\",\n      \"address\": \"Bandra East, Mumbai\",\n      \"pincode\": \"400051\"\n    },\n    \"transferredAt\": null,\n    \"previousPensionerName\": null,\n    \"deathDate\": null,\n    \"createdAt\": \"2026-12-20T09:30:00.000Z\",\n    \"updatedAt\": null\n  }\n}"
+              "body": "{\n  \"success\": true,\n  \"message\": \"Success\",\n  \"data\": {\n    \"nomineeId\": 12,\n    \"employeeId\": \"EMP001\",\n    \"nomineeName\": \"Sunita Deshmukh\",\n    \"relationship\": \"Spouse\",\n    \"mobileNumber\": \"9876543245\",\n    \"email\": \"sunita.deshmukh@example.com\",\n    \"dateOfBirth\": \"15 May 1965\",\n    \"dobIso\": \"1965-05-15\",\n    \"gender\": \"Female\",\n    \"maskedAadhaar\": \"XXXX-XXXX-1012\",\n    \"hasAadhaar\": true,\n    \"panNumber\": \"ABCDE1234K\",\n    \"status\": \"ACTIVE\",\n    \"bank\": {\n      \"accountHolderName\": \"Sunita Deshmukh\",\n      \"bankName\": \"State Bank of India\",\n      \"branchName\": \"BKC Mumbai\",\n      \"accountNumberMasked\": \"309812340011\",\n      \"ifscCode\": \"SBIN0004321\",\n      \"accountType\": \"Savings\",\n      \"accountNumber\": \"309812340011\"\n    },\n    \"address\": {\n      \"state\": \"Maharashtra\",\n      \"city\": \"Mumbai\",\n      \"address\": \"Bandra East, Mumbai\",\n      \"pincode\": \"400051\"\n    },\n    \"transferredAt\": null,\n    \"previousPensionerName\": null,\n    \"deathDate\": null,\n    \"createdAt\": \"2026-12-20T09:30:00.000Z\",\n    \"updatedAt\": null\n  }\n}"
             },
             {
               "name": "200 OK — No Nominee Registered",
@@ -2920,7 +3000,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"success\": true,\n  \"message\": \"Success\",\n  \"data\": {\n    \"id\": 101,\n    \"applicationNumber\": \"ALV2026/000001\",\n    \"verificationYear\": 2026,\n    \"applicationType\": \"Annual Life Verification\",\n    \"submittedDate\": \"20 Nov 2026\",\n    \"aadhaarVerifiedDate\": \"20 Nov 2026\",\n    \"aadhaarVerifiedAt\": \"2026-11-20T06:15:00.000Z\",\n    \"approvedDate\": null,\n    \"status\": \"PENDING_APPROVAL\",\n    \"currentStage\": \"ADMIN_REVIEW\",\n    \"aadhaarVerificationStatus\": \"VERIFIED\",\n    \"aadhaarTransactionId\": \"TXN_MOCK_987654\",\n    \"aadhaarUnverifiedReason\": \"\",\n    \"rejectionReason\": \"\",\n    \"accountantStatus\": null,\n    \"accountantRemarks\": \"\",\n    \"employmentStatus\": false,\n    \"employmentDetails\": null,\n    \"remarriageStatus\": false,\n    \"remarriageDate\": null,\n    \"isRemarriageExempt\": false,\n    \"declarationAccepted\": true,\n    \"place\": \"Mumbai\",\n    \"declarationDate\": \"2026-11-20\",\n    \"bank\": {\n      \"accountHolderName\": \"Rajesh Kumar\",\n      \"accountNumberMasked\": \"XXXXXXXX7890\",\n      \"bankName\": \"State Bank of India\",\n      \"branchName\": \"BKC Mumbai\",\n      \"ifscCode\": \"SBIN0004321\",\n      \"accountType\": \"Savings\"\n    }\n  }\n}"
+              "body": "{\n  \"success\": true,\n  \"message\": \"Success\",\n  \"data\": {\n    \"id\": 101,\n    \"applicationNumber\": \"ALV2026/000001\",\n    \"verificationYear\": 2026,\n    \"applicationType\": \"Annual Life Verification\",\n    \"submittedDate\": \"20 Nov 2026\",\n    \"aadhaarVerifiedDate\": \"20 Nov 2026\",\n    \"aadhaarVerifiedAt\": \"2026-11-20T06:15:00.000Z\",\n    \"approvedDate\": null,\n    \"status\": \"PENDING_APPROVAL\",\n    \"currentStage\": \"ADMIN_REVIEW\",\n    \"aadhaarVerificationStatus\": \"VERIFIED\",\n    \"aadhaarTransactionId\": \"TXN_MOCK_987654\",\n    \"aadhaarUnverifiedReason\": \"\",\n    \"rejectionReason\": \"\",\n    \"accountantStatus\": null,\n    \"accountantRemarks\": \"\",\n    \"employmentStatus\": false,\n    \"employmentDetails\": null,\n    \"remarriageStatus\": false,\n    \"remarriageDate\": null,\n    \"isRemarriageExempt\": false,\n    \"declarationAccepted\": true,\n    \"place\": \"Mumbai\",\n    \"declarationDate\": \"2026-11-20\",\n    \"bank\": {\n      \"accountHolderName\": \"Rajesh Kumar\",\n      \"accountNumberMasked\": \"123456787890\",\n      \"bankName\": \"State Bank of India\",\n      \"branchName\": \"BKC Mumbai\",\n      \"ifscCode\": \"SBIN0004321\",\n      \"accountType\": \"Savings\",\n      \"accountNumber\": \"123456787890\"\n    }\n  }\n}"
             },
             {
               "name": "200 OK — Not Started (null)",
@@ -3153,7 +3233,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"success\": true,\n  \"message\": \"Application draft saved.\",\n  \"data\": {\n    \"id\": 101,\n    \"applicationNumber\": \"ALV2026/000001\",\n    \"verificationYear\": 2026,\n    \"applicationType\": \"Annual Life Verification\",\n    \"submittedDate\": null,\n    \"aadhaarVerifiedDate\": null,\n    \"aadhaarVerifiedAt\": null,\n    \"approvedDate\": null,\n    \"status\": \"DRAFT\",\n    \"currentStage\": \"DRAFT\",\n    \"aadhaarVerificationStatus\": \"PENDING\",\n    \"aadhaarTransactionId\": \"\",\n    \"aadhaarUnverifiedReason\": \"\",\n    \"rejectionReason\": \"\",\n    \"accountantStatus\": null,\n    \"accountantRemarks\": \"\",\n    \"employmentStatus\": false,\n    \"employmentDetails\": null,\n    \"remarriageStatus\": false,\n    \"remarriageDate\": null,\n    \"isRemarriageExempt\": false,\n    \"declarationAccepted\": true,\n    \"place\": \"Mumbai\",\n    \"declarationDate\": \"2026-11-20\",\n    \"bank\": {\n      \"accountHolderName\": \"Rajesh Kumar\",\n      \"accountNumberMasked\": \"XXXXXXXX7890\",\n      \"bankName\": \"State Bank of India\",\n      \"branchName\": \"BKC Mumbai\",\n      \"ifscCode\": \"SBIN0004321\",\n      \"accountType\": \"Savings\"\n    }\n  }\n}"
+              "body": "{\n  \"success\": true,\n  \"message\": \"Application draft saved.\",\n  \"data\": {\n    \"id\": 101,\n    \"applicationNumber\": \"ALV2026/000001\",\n    \"verificationYear\": 2026,\n    \"applicationType\": \"Annual Life Verification\",\n    \"submittedDate\": null,\n    \"aadhaarVerifiedDate\": null,\n    \"aadhaarVerifiedAt\": null,\n    \"approvedDate\": null,\n    \"status\": \"DRAFT\",\n    \"currentStage\": \"DRAFT\",\n    \"aadhaarVerificationStatus\": \"PENDING\",\n    \"aadhaarTransactionId\": \"\",\n    \"aadhaarUnverifiedReason\": \"\",\n    \"rejectionReason\": \"\",\n    \"accountantStatus\": null,\n    \"accountantRemarks\": \"\",\n    \"employmentStatus\": false,\n    \"employmentDetails\": null,\n    \"remarriageStatus\": false,\n    \"remarriageDate\": null,\n    \"isRemarriageExempt\": false,\n    \"declarationAccepted\": true,\n    \"place\": \"Mumbai\",\n    \"declarationDate\": \"2026-11-20\",\n    \"bank\": {\n      \"accountHolderName\": \"Rajesh Kumar\",\n      \"accountNumberMasked\": \"123456787890\",\n      \"bankName\": \"State Bank of India\",\n      \"branchName\": \"BKC Mumbai\",\n      \"ifscCode\": \"SBIN0004321\",\n      \"accountType\": \"Savings\",\n      \"accountNumber\": \"123456787890\"\n    }\n  }\n}"
             },
             {
               "name": "409 Conflict — Application Already Submitted / Approved",
@@ -3320,7 +3400,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"success\": true,\n  \"message\": \"Form validated and saved. Proceed to Aadhaar verification.\",\n  \"data\": {\n    \"id\": 101,\n    \"applicationNumber\": \"ALV2026/000001\",\n    \"verificationYear\": 2026,\n    \"applicationType\": \"Annual Life Verification\",\n    \"submittedDate\": null,\n    \"aadhaarVerifiedDate\": null,\n    \"aadhaarVerifiedAt\": null,\n    \"approvedDate\": null,\n    \"status\": \"DRAFT\",\n    \"currentStage\": \"FORM_CONFIRMED\",\n    \"aadhaarVerificationStatus\": \"PENDING\",\n    \"aadhaarTransactionId\": \"\",\n    \"aadhaarUnverifiedReason\": \"\",\n    \"rejectionReason\": \"\",\n    \"accountantStatus\": null,\n    \"accountantRemarks\": \"\",\n    \"employmentStatus\": false,\n    \"employmentDetails\": null,\n    \"remarriageStatus\": false,\n    \"remarriageDate\": null,\n    \"isRemarriageExempt\": false,\n    \"declarationAccepted\": true,\n    \"place\": \"Mumbai\",\n    \"declarationDate\": \"2026-11-20\",\n    \"bank\": {\n      \"accountHolderName\": \"Rajesh Kumar\",\n      \"accountNumberMasked\": \"XXXXXXXX7890\",\n      \"bankName\": \"State Bank of India\",\n      \"branchName\": \"BKC Mumbai\",\n      \"ifscCode\": \"SBIN0004321\",\n      \"accountType\": \"Savings\"\n    }\n  }\n}"
+              "body": "{\n  \"success\": true,\n  \"message\": \"Form validated and saved. Proceed to Aadhaar verification.\",\n  \"data\": {\n    \"id\": 101,\n    \"applicationNumber\": \"ALV2026/000001\",\n    \"verificationYear\": 2026,\n    \"applicationType\": \"Annual Life Verification\",\n    \"submittedDate\": null,\n    \"aadhaarVerifiedDate\": null,\n    \"aadhaarVerifiedAt\": null,\n    \"approvedDate\": null,\n    \"status\": \"DRAFT\",\n    \"currentStage\": \"FORM_CONFIRMED\",\n    \"aadhaarVerificationStatus\": \"PENDING\",\n    \"aadhaarTransactionId\": \"\",\n    \"aadhaarUnverifiedReason\": \"\",\n    \"rejectionReason\": \"\",\n    \"accountantStatus\": null,\n    \"accountantRemarks\": \"\",\n    \"employmentStatus\": false,\n    \"employmentDetails\": null,\n    \"remarriageStatus\": false,\n    \"remarriageDate\": null,\n    \"isRemarriageExempt\": false,\n    \"declarationAccepted\": true,\n    \"place\": \"Mumbai\",\n    \"declarationDate\": \"2026-11-20\",\n    \"bank\": {\n      \"accountHolderName\": \"Rajesh Kumar\",\n      \"accountNumberMasked\": \"123456787890\",\n      \"bankName\": \"State Bank of India\",\n      \"branchName\": \"BKC Mumbai\",\n      \"ifscCode\": \"SBIN0004321\",\n      \"accountType\": \"Savings\",\n      \"accountNumber\": \"123456787890\"\n    }\n  }\n}"
             },
             {
               "name": "400 Bad Request — Validation Error",
@@ -3473,7 +3553,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"success\": true,\n  \"message\": \"Life verification application submitted successfully.\",\n  \"data\": {\n    \"id\": 101,\n    \"applicationNumber\": \"ALV2026/000001\",\n    \"verificationYear\": 2026,\n    \"applicationType\": \"Annual Life Verification\",\n    \"submittedDate\": \"20 Nov 2026\",\n    \"aadhaarVerifiedDate\": \"20 Nov 2026\",\n    \"aadhaarVerifiedAt\": \"2026-11-20T06:15:00.000Z\",\n    \"approvedDate\": null,\n    \"status\": \"PENDING_APPROVAL\",\n    \"currentStage\": \"ADMIN_REVIEW\",\n    \"aadhaarVerificationStatus\": \"VERIFIED\",\n    \"aadhaarTransactionId\": \"TXN_MOCK_987654\",\n    \"aadhaarUnverifiedReason\": \"\",\n    \"rejectionReason\": \"\",\n    \"accountantStatus\": null,\n    \"accountantRemarks\": \"\",\n    \"employmentStatus\": false,\n    \"employmentDetails\": null,\n    \"remarriageStatus\": false,\n    \"remarriageDate\": null,\n    \"isRemarriageExempt\": false,\n    \"declarationAccepted\": true,\n    \"place\": \"Mumbai\",\n    \"declarationDate\": \"2026-11-20\",\n    \"bank\": {\n      \"accountHolderName\": \"Rajesh Kumar\",\n      \"accountNumberMasked\": \"XXXXXXXX7890\",\n      \"bankName\": \"State Bank of India\",\n      \"branchName\": \"BKC Mumbai\",\n      \"ifscCode\": \"SBIN0004321\",\n      \"accountType\": \"Savings\"\n    },\n    \"timelineHistory\": [\n      {\n        \"id\": 1,\n        \"fromStatus\": null,\n        \"toStatus\": \"DRAFT\",\n        \"stage\": \"FORM_CONFIRMED\",\n        \"remarks\": \"Form confirmed for Aadhaar verification\",\n        \"changedByType\": \"USER\",\n        \"changedAt\": \"2026-11-20T06:10:00.000Z\"\n      },\n      {\n        \"id\": 2,\n        \"fromStatus\": \"DRAFT\",\n        \"toStatus\": \"AADHAAR_VERIFIED\",\n        \"stage\": \"AADHAAR_VERIFIED\",\n        \"remarks\": \"Aadhaar verification succeeded\",\n        \"changedByType\": \"USER\",\n        \"changedAt\": \"2026-11-20T06:15:00.000Z\"\n      },\n      {\n        \"id\": 3,\n        \"fromStatus\": \"DRAFT\",\n        \"toStatus\": \"PENDING_APPROVAL\",\n        \"stage\": \"ADMIN_REVIEW\",\n        \"remarks\": \"Submitted for Admin review\",\n        \"changedByType\": \"USER\",\n        \"changedAt\": \"2026-11-20T06:18:00.000Z\"\n      }\n    ]\n  }\n}"
+              "body": "{\n  \"success\": true,\n  \"message\": \"Life verification application submitted successfully.\",\n  \"data\": {\n    \"id\": 101,\n    \"applicationNumber\": \"ALV2026/000001\",\n    \"verificationYear\": 2026,\n    \"applicationType\": \"Annual Life Verification\",\n    \"submittedDate\": \"20 Nov 2026\",\n    \"aadhaarVerifiedDate\": \"20 Nov 2026\",\n    \"aadhaarVerifiedAt\": \"2026-11-20T06:15:00.000Z\",\n    \"approvedDate\": null,\n    \"status\": \"PENDING_APPROVAL\",\n    \"currentStage\": \"ADMIN_REVIEW\",\n    \"aadhaarVerificationStatus\": \"VERIFIED\",\n    \"aadhaarTransactionId\": \"TXN_MOCK_987654\",\n    \"aadhaarUnverifiedReason\": \"\",\n    \"rejectionReason\": \"\",\n    \"accountantStatus\": null,\n    \"accountantRemarks\": \"\",\n    \"employmentStatus\": false,\n    \"employmentDetails\": null,\n    \"remarriageStatus\": false,\n    \"remarriageDate\": null,\n    \"isRemarriageExempt\": false,\n    \"declarationAccepted\": true,\n    \"place\": \"Mumbai\",\n    \"declarationDate\": \"2026-11-20\",\n    \"bank\": {\n      \"accountHolderName\": \"Rajesh Kumar\",\n      \"accountNumberMasked\": \"123456787890\",\n      \"bankName\": \"State Bank of India\",\n      \"branchName\": \"BKC Mumbai\",\n      \"ifscCode\": \"SBIN0004321\",\n      \"accountType\": \"Savings\",\n      \"accountNumber\": \"123456787890\"\n    },\n    \"timelineHistory\": [\n      {\n        \"id\": 1,\n        \"fromStatus\": null,\n        \"toStatus\": \"DRAFT\",\n        \"stage\": \"FORM_CONFIRMED\",\n        \"remarks\": \"Form confirmed for Aadhaar verification\",\n        \"changedByType\": \"USER\",\n        \"changedAt\": \"2026-11-20T06:10:00.000Z\"\n      },\n      {\n        \"id\": 2,\n        \"fromStatus\": \"DRAFT\",\n        \"toStatus\": \"AADHAAR_VERIFIED\",\n        \"stage\": \"AADHAAR_VERIFIED\",\n        \"remarks\": \"Aadhaar verification succeeded\",\n        \"changedByType\": \"USER\",\n        \"changedAt\": \"2026-11-20T06:15:00.000Z\"\n      },\n      {\n        \"id\": 3,\n        \"fromStatus\": \"DRAFT\",\n        \"toStatus\": \"PENDING_APPROVAL\",\n        \"stage\": \"ADMIN_REVIEW\",\n        \"remarks\": \"Submitted for Admin review\",\n        \"changedByType\": \"USER\",\n        \"changedAt\": \"2026-11-20T06:18:00.000Z\"\n      }\n    ]\n  }\n}"
             },
             {
               "name": "400 Bad Request — Aadhaar Issue Reason Required",
@@ -3628,7 +3708,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"success\": true,\n  \"message\": \"Life verification application submitted successfully.\",\n  \"data\": {\n    \"id\": 101,\n    \"applicationNumber\": \"ALV2026/000001\",\n    \"verificationYear\": 2026,\n    \"applicationType\": \"Annual Life Verification\",\n    \"submittedDate\": \"20 Nov 2026\",\n    \"aadhaarVerifiedDate\": null,\n    \"aadhaarVerifiedAt\": null,\n    \"approvedDate\": null,\n    \"status\": \"PENDING_APPROVAL\",\n    \"currentStage\": \"ADMIN_REVIEW\",\n    \"aadhaarVerificationStatus\": \"PENDING\",\n    \"aadhaarTransactionId\": \"\",\n    \"aadhaarUnverifiedReason\": \"Aadhaar FaceRD app camera is not opening on device; submitting manually for Admin review.\",\n    \"rejectionReason\": \"\",\n    \"accountantStatus\": null,\n    \"accountantRemarks\": \"\",\n    \"employmentStatus\": false,\n    \"employmentDetails\": null,\n    \"remarriageStatus\": false,\n    \"remarriageDate\": null,\n    \"isRemarriageExempt\": false,\n    \"declarationAccepted\": true,\n    \"place\": \"Mumbai\",\n    \"declarationDate\": \"2026-11-20\",\n    \"bank\": {\n      \"accountHolderName\": \"Rajesh Kumar\",\n      \"accountNumberMasked\": \"XXXXXXXX7890\",\n      \"bankName\": \"State Bank of India\",\n      \"branchName\": \"BKC Mumbai\",\n      \"ifscCode\": \"SBIN0004321\",\n      \"accountType\": \"Savings\"\n    },\n    \"timelineHistory\": [\n      {\n        \"id\": 3,\n        \"fromStatus\": \"DRAFT\",\n        \"toStatus\": \"PENDING_APPROVAL\",\n        \"stage\": \"ADMIN_REVIEW\",\n        \"remarks\": \"Submitted without Aadhaar verification — Issue: Aadhaar FaceRD app camera is not opening on device; submitting manually for Admin review.\",\n        \"changedByType\": \"USER\",\n        \"changedAt\": \"2026-11-20T06:18:00.000Z\"\n      }\n    ]\n  }\n}"
+              "body": "{\n  \"success\": true,\n  \"message\": \"Life verification application submitted successfully.\",\n  \"data\": {\n    \"id\": 101,\n    \"applicationNumber\": \"ALV2026/000001\",\n    \"verificationYear\": 2026,\n    \"applicationType\": \"Annual Life Verification\",\n    \"submittedDate\": \"20 Nov 2026\",\n    \"aadhaarVerifiedDate\": null,\n    \"aadhaarVerifiedAt\": null,\n    \"approvedDate\": null,\n    \"status\": \"PENDING_APPROVAL\",\n    \"currentStage\": \"ADMIN_REVIEW\",\n    \"aadhaarVerificationStatus\": \"PENDING\",\n    \"aadhaarTransactionId\": \"\",\n    \"aadhaarUnverifiedReason\": \"Aadhaar FaceRD app camera is not opening on device; submitting manually for Admin review.\",\n    \"rejectionReason\": \"\",\n    \"accountantStatus\": null,\n    \"accountantRemarks\": \"\",\n    \"employmentStatus\": false,\n    \"employmentDetails\": null,\n    \"remarriageStatus\": false,\n    \"remarriageDate\": null,\n    \"isRemarriageExempt\": false,\n    \"declarationAccepted\": true,\n    \"place\": \"Mumbai\",\n    \"declarationDate\": \"2026-11-20\",\n    \"bank\": {\n      \"accountHolderName\": \"Rajesh Kumar\",\n      \"accountNumberMasked\": \"123456787890\",\n      \"bankName\": \"State Bank of India\",\n      \"branchName\": \"BKC Mumbai\",\n      \"ifscCode\": \"SBIN0004321\",\n      \"accountType\": \"Savings\",\n      \"accountNumber\": \"123456787890\"\n    },\n    \"timelineHistory\": [\n      {\n        \"id\": 3,\n        \"fromStatus\": \"DRAFT\",\n        \"toStatus\": \"PENDING_APPROVAL\",\n        \"stage\": \"ADMIN_REVIEW\",\n        \"remarks\": \"Submitted without Aadhaar verification — Issue: Aadhaar FaceRD app camera is not opening on device; submitting manually for Admin review.\",\n        \"changedByType\": \"USER\",\n        \"changedAt\": \"2026-11-20T06:18:00.000Z\"\n      }\n    ]\n  }\n}"
             },
             {
               "name": "400 Bad Request — Issue Reason Missing / Too Short",
@@ -3763,7 +3843,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"success\": true,\n  \"message\": \"Success\",\n  \"data\": {\n    \"id\": 101,\n    \"applicationNumber\": \"ALV2026/000001\",\n    \"verificationYear\": 2026,\n    \"applicationType\": \"Annual Life Verification\",\n    \"submittedDate\": \"20 Nov 2026\",\n    \"aadhaarVerifiedDate\": \"20 Nov 2026\",\n    \"aadhaarVerifiedAt\": \"2026-11-20T06:15:00.000Z\",\n    \"approvedDate\": \"21 Nov 2026\",\n    \"status\": \"APPROVED\",\n    \"currentStage\": \"COMPLETED\",\n    \"aadhaarVerificationStatus\": \"VERIFIED\",\n    \"aadhaarTransactionId\": \"TXN_MOCK_987654\",\n    \"aadhaarUnverifiedReason\": \"\",\n    \"rejectionReason\": \"\",\n    \"accountantStatus\": \"CLEARED\",\n    \"accountantRemarks\": \"Payroll cleared for FY 2026-27\",\n    \"employmentStatus\": false,\n    \"employmentDetails\": null,\n    \"remarriageStatus\": false,\n    \"remarriageDate\": null,\n    \"isRemarriageExempt\": false,\n    \"declarationAccepted\": true,\n    \"place\": \"Mumbai\",\n    \"declarationDate\": \"2026-11-20\",\n    \"bank\": {\n      \"accountHolderName\": \"Rajesh Kumar\",\n      \"accountNumberMasked\": \"XXXXXXXX7890\",\n      \"bankName\": \"State Bank of India\",\n      \"branchName\": \"BKC Mumbai\",\n      \"ifscCode\": \"SBIN0004321\",\n      \"accountType\": \"Savings\"\n    },\n    \"timelineHistory\": [\n      {\n        \"id\": 1,\n        \"fromStatus\": null,\n        \"toStatus\": \"DRAFT\",\n        \"stage\": \"FORM_CONFIRMED\",\n        \"remarks\": \"Form confirmed for Aadhaar verification\",\n        \"changedByType\": \"USER\",\n        \"changedAt\": \"2026-11-20T06:10:00.000Z\"\n      },\n      {\n        \"id\": 4,\n        \"fromStatus\": \"PENDING_APPROVAL\",\n        \"toStatus\": \"APPROVED\",\n        \"stage\": \"COMPLETED\",\n        \"remarks\": \"Verified and approved by Admin.\",\n        \"changedByType\": \"ADMIN\",\n        \"changedAt\": \"2026-11-21T08:00:00.000Z\"\n      }\n    ]\n  }\n}"
+              "body": "{\n  \"success\": true,\n  \"message\": \"Success\",\n  \"data\": {\n    \"id\": 101,\n    \"applicationNumber\": \"ALV2026/000001\",\n    \"verificationYear\": 2026,\n    \"applicationType\": \"Annual Life Verification\",\n    \"submittedDate\": \"20 Nov 2026\",\n    \"aadhaarVerifiedDate\": \"20 Nov 2026\",\n    \"aadhaarVerifiedAt\": \"2026-11-20T06:15:00.000Z\",\n    \"approvedDate\": \"21 Nov 2026\",\n    \"status\": \"APPROVED\",\n    \"currentStage\": \"COMPLETED\",\n    \"aadhaarVerificationStatus\": \"VERIFIED\",\n    \"aadhaarTransactionId\": \"TXN_MOCK_987654\",\n    \"aadhaarUnverifiedReason\": \"\",\n    \"rejectionReason\": \"\",\n    \"accountantStatus\": \"CLEARED\",\n    \"accountantRemarks\": \"Payroll cleared for FY 2026-27\",\n    \"employmentStatus\": false,\n    \"employmentDetails\": null,\n    \"remarriageStatus\": false,\n    \"remarriageDate\": null,\n    \"isRemarriageExempt\": false,\n    \"declarationAccepted\": true,\n    \"place\": \"Mumbai\",\n    \"declarationDate\": \"2026-11-20\",\n    \"bank\": {\n      \"accountHolderName\": \"Rajesh Kumar\",\n      \"accountNumberMasked\": \"123456787890\",\n      \"bankName\": \"State Bank of India\",\n      \"branchName\": \"BKC Mumbai\",\n      \"ifscCode\": \"SBIN0004321\",\n      \"accountType\": \"Savings\",\n      \"accountNumber\": \"123456787890\"\n    },\n    \"timelineHistory\": [\n      {\n        \"id\": 1,\n        \"fromStatus\": null,\n        \"toStatus\": \"DRAFT\",\n        \"stage\": \"FORM_CONFIRMED\",\n        \"remarks\": \"Form confirmed for Aadhaar verification\",\n        \"changedByType\": \"USER\",\n        \"changedAt\": \"2026-11-20T06:10:00.000Z\"\n      },\n      {\n        \"id\": 4,\n        \"fromStatus\": \"PENDING_APPROVAL\",\n        \"toStatus\": \"APPROVED\",\n        \"stage\": \"COMPLETED\",\n        \"remarks\": \"Verified and approved by Admin.\",\n        \"changedByType\": \"ADMIN\",\n        \"changedAt\": \"2026-11-21T08:00:00.000Z\"\n      }\n    ]\n  }\n}"
             },
             {
               "name": "404 Not Found — Application Not Found",
@@ -4008,6 +4088,46 @@
               ],
               "cookie": [],
               "body": "{\n  \"success\": false,\n  \"code\": \"APPLICATION_NOT_FOUND\",\n  \"message\": \"Application not found.\"\n}"
+            },
+            {
+              "name": "409 Conflict — Application Locked",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"applicationId\": \"{{applicationNumber}}\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/aadhaar/qr/generate",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "aadhaar",
+                    "qr",
+                    "generate"
+                  ]
+                }
+              },
+              "status": "Conflict",
+              "code": 409,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": false,\n  \"code\": \"APPLICATION_LOCKED\",\n  \"message\": \"Application is already PENDING_APPROVAL and Aadhaar QR cannot be generated.\"\n}"
             }
           ]
         },
@@ -4175,6 +4295,46 @@
               ],
               "cookie": [],
               "body": "{\n  \"success\": false,\n  \"code\": \"APPLICATION_NOT_FOUND\",\n  \"message\": \"Application not found.\"\n}"
+            },
+            {
+              "name": "409 Conflict — Application Locked",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"applicationId\": \"{{applicationNumber}}\",\n  \"previousTransactionId\": \"{{aadhaarTransactionId}}\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/aadhaar/qr/regenerate",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "aadhaar",
+                    "qr",
+                    "regenerate"
+                  ]
+                }
+              },
+              "status": "Conflict",
+              "code": 409,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": false,\n  \"code\": \"APPLICATION_LOCKED\",\n  \"message\": \"Application is already PENDING_APPROVAL and Aadhaar QR cannot be generated.\"\n}"
             }
           ]
         },
@@ -4886,7 +5046,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"success\": true,\n  \"message\": \"Success\",\n  \"data\": {\n    \"id\": 101,\n    \"applicationNumber\": \"ALV2026/000001\",\n    \"verificationYear\": 2026,\n    \"applicationType\": \"Annual Life Verification\",\n    \"submittedDate\": \"20 Nov 2026\",\n    \"aadhaarVerifiedDate\": \"20 Nov 2026\",\n    \"aadhaarVerifiedAt\": \"2026-11-20T06:15:00.000Z\",\n    \"approvedDate\": null,\n    \"status\": \"PENDING_APPROVAL\",\n    \"currentStage\": \"ADMIN_REVIEW\",\n    \"aadhaarVerificationStatus\": \"VERIFIED\",\n    \"aadhaarTransactionId\": \"TXN_MOCK_987654\",\n    \"aadhaarUnverifiedReason\": \"\",\n    \"rejectionReason\": \"\",\n    \"accountantStatus\": null,\n    \"accountantRemarks\": \"\",\n    \"employmentStatus\": false,\n    \"employmentDetails\": null,\n    \"remarriageStatus\": false,\n    \"remarriageDate\": null,\n    \"isRemarriageExempt\": false,\n    \"declarationAccepted\": true,\n    \"place\": \"Mumbai\",\n    \"declarationDate\": \"2026-11-20\",\n    \"bank\": {\n      \"accountHolderName\": \"Rajesh Kumar\",\n      \"accountNumberMasked\": \"XXXXXXXX7890\",\n      \"bankName\": \"State Bank of India\",\n      \"branchName\": \"BKC Mumbai\",\n      \"ifscCode\": \"SBIN0004321\",\n      \"accountType\": \"Savings\"\n    },\n    \"timelineHistory\": [\n      {\n        \"id\": 3,\n        \"fromStatus\": \"DRAFT\",\n        \"toStatus\": \"PENDING_APPROVAL\",\n        \"stage\": \"ADMIN_REVIEW\",\n        \"remarks\": \"Submitted for Admin review\",\n        \"changedByType\": \"USER\",\n        \"changedAt\": \"2026-11-20T06:18:00.000Z\"\n      }\n    ]\n  }\n}"
+              "body": "{\n  \"success\": true,\n  \"message\": \"Success\",\n  \"data\": {\n    \"id\": 101,\n    \"applicationNumber\": \"ALV2026/000001\",\n    \"verificationYear\": 2026,\n    \"applicationType\": \"Annual Life Verification\",\n    \"submittedDate\": \"20 Nov 2026\",\n    \"aadhaarVerifiedDate\": \"20 Nov 2026\",\n    \"aadhaarVerifiedAt\": \"2026-11-20T06:15:00.000Z\",\n    \"approvedDate\": null,\n    \"status\": \"PENDING_APPROVAL\",\n    \"currentStage\": \"ADMIN_REVIEW\",\n    \"aadhaarVerificationStatus\": \"VERIFIED\",\n    \"aadhaarTransactionId\": \"TXN_MOCK_987654\",\n    \"aadhaarUnverifiedReason\": \"\",\n    \"rejectionReason\": \"\",\n    \"accountantStatus\": null,\n    \"accountantRemarks\": \"\",\n    \"employmentStatus\": false,\n    \"employmentDetails\": null,\n    \"remarriageStatus\": false,\n    \"remarriageDate\": null,\n    \"isRemarriageExempt\": false,\n    \"declarationAccepted\": true,\n    \"place\": \"Mumbai\",\n    \"declarationDate\": \"2026-11-20\",\n    \"bank\": {\n      \"accountHolderName\": \"Rajesh Kumar\",\n      \"accountNumberMasked\": \"123456787890\",\n      \"bankName\": \"State Bank of India\",\n      \"branchName\": \"BKC Mumbai\",\n      \"ifscCode\": \"SBIN0004321\",\n      \"accountType\": \"Savings\",\n      \"accountNumber\": \"123456787890\"\n    },\n    \"timelineHistory\": [\n      {\n        \"id\": 3,\n        \"fromStatus\": \"DRAFT\",\n        \"toStatus\": \"PENDING_APPROVAL\",\n        \"stage\": \"ADMIN_REVIEW\",\n        \"remarks\": \"Submitted for Admin review\",\n        \"changedByType\": \"USER\",\n        \"changedAt\": \"2026-11-20T06:18:00.000Z\"\n      }\n    ]\n  }\n}"
             },
             {
               "name": "404 Not Found — Application Not Found",
@@ -5021,7 +5181,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"success\": true,\n  \"message\": \"Application approved successfully.\",\n  \"data\": {\n    \"id\": 101,\n    \"applicationNumber\": \"ALV2026/000001\",\n    \"verificationYear\": 2026,\n    \"applicationType\": \"Annual Life Verification\",\n    \"submittedDate\": \"20 Nov 2026\",\n    \"aadhaarVerifiedDate\": \"20 Nov 2026\",\n    \"aadhaarVerifiedAt\": \"2026-11-20T06:15:00.000Z\",\n    \"approvedDate\": \"24 Dec 2026\",\n    \"status\": \"APPROVED\",\n    \"currentStage\": \"COMPLETED\",\n    \"aadhaarVerificationStatus\": \"VERIFIED\",\n    \"aadhaarTransactionId\": \"TXN_MOCK_987654\",\n    \"aadhaarUnverifiedReason\": \"\",\n    \"rejectionReason\": \"\",\n    \"accountantStatus\": null,\n    \"accountantRemarks\": \"\",\n    \"employmentStatus\": false,\n    \"employmentDetails\": null,\n    \"remarriageStatus\": false,\n    \"remarriageDate\": null,\n    \"isRemarriageExempt\": false,\n    \"declarationAccepted\": true,\n    \"place\": \"Mumbai\",\n    \"declarationDate\": \"2026-11-20\",\n    \"bank\": {\n      \"accountHolderName\": \"Rajesh Kumar\",\n      \"accountNumberMasked\": \"XXXXXXXX7890\",\n      \"bankName\": \"State Bank of India\",\n      \"branchName\": \"BKC Mumbai\",\n      \"ifscCode\": \"SBIN0004321\",\n      \"accountType\": \"Savings\"\n    },\n    \"timelineHistory\": []\n  }\n}"
+              "body": "{\n  \"success\": true,\n  \"message\": \"Application approved successfully.\",\n  \"data\": {\n    \"id\": 101,\n    \"applicationNumber\": \"ALV2026/000001\",\n    \"verificationYear\": 2026,\n    \"applicationType\": \"Annual Life Verification\",\n    \"submittedDate\": \"20 Nov 2026\",\n    \"aadhaarVerifiedDate\": \"20 Nov 2026\",\n    \"aadhaarVerifiedAt\": \"2026-11-20T06:15:00.000Z\",\n    \"approvedDate\": \"24 Dec 2026\",\n    \"status\": \"APPROVED\",\n    \"currentStage\": \"COMPLETED\",\n    \"aadhaarVerificationStatus\": \"VERIFIED\",\n    \"aadhaarTransactionId\": \"TXN_MOCK_987654\",\n    \"aadhaarUnverifiedReason\": \"\",\n    \"rejectionReason\": \"\",\n    \"accountantStatus\": null,\n    \"accountantRemarks\": \"\",\n    \"employmentStatus\": false,\n    \"employmentDetails\": null,\n    \"remarriageStatus\": false,\n    \"remarriageDate\": null,\n    \"isRemarriageExempt\": false,\n    \"declarationAccepted\": true,\n    \"place\": \"Mumbai\",\n    \"declarationDate\": \"2026-11-20\",\n    \"bank\": {\n      \"accountHolderName\": \"Rajesh Kumar\",\n      \"accountNumberMasked\": \"123456787890\",\n      \"bankName\": \"State Bank of India\",\n      \"branchName\": \"BKC Mumbai\",\n      \"ifscCode\": \"SBIN0004321\",\n      \"accountType\": \"Savings\",\n      \"accountNumber\": \"123456787890\"\n    },\n    \"timelineHistory\": []\n  }\n}"
             },
             {
               "name": "409 Conflict — Invalid Application State",
@@ -5394,6 +5554,47 @@
               ],
               "cookie": [],
               "body": "{\n  \"success\": false,\n  \"code\": \"VALIDATION_ERROR\",\n  \"message\": \"Request validation failed.\",\n  \"details\": [\n    {\n      \"field\": \"rejectedReason\",\n      \"message\": \"Rejection reason is required when rejecting.\"\n    }\n  ]\n}"
+            },
+            {
+              "name": "409 Conflict — Already Reviewed",
+              "originalRequest": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"decision\": \"APPROVED\",\n  \"rejectedReason\": null\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/admin/change-requests/{{changeRequestId}}/review",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "admin",
+                    "change-requests",
+                    "{{changeRequestId}}",
+                    "review"
+                  ]
+                }
+              },
+              "status": "Conflict",
+              "code": 409,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": false,\n  \"code\": \"CHANGE_REQUEST_ALREADY_REVIEWED\",\n  \"message\": \"This change request has already been reviewed.\"\n}"
             }
           ]
         },
@@ -5617,7 +5818,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"success\": true,\n  \"message\": \"Success\",\n  \"data\": {\n    \"id\": 1,\n    \"userId\": 2,\n    \"employeeId\": \"EMP001\",\n    \"employeeName\": \"Rajesh Kumar\",\n    \"mobileNumber\": \"9168277239\",\n    \"email\": \"rajesh.kumar@example.com\",\n    \"dateOfBirth\": \"15 May 1962\",\n    \"dobIso\": \"1962-05-15\",\n    \"age\": 64,\n    \"gender\": \"Male\",\n    \"maskedAadhaar\": \"XXXX-XXXX-9012\",\n    \"panNumber\": \"XXXXX1234F\",\n    \"department\": \"Engineering\",\n    \"designation\": \"Senior Engineer\",\n    \"retirementDate\": \"31 May 2022\",\n    \"retirementDateIso\": \"2022-05-31\",\n    \"pensionType\": \"Superannuation\",\n    \"status\": \"Active\",\n    \"isActive\": true,\n    \"inactiveReason\": null,\n    \"statusChangedAt\": null,\n    \"isRemarriageExempt\": true,\n    \"isMarriedAfter60\": false,\n    \"marriageDate\": null,\n    \"nomineeEligible\": true,\n    \"nomineeIneligibleReason\": null,\n    \"bank\": {\n      \"accountHolderName\": \"Rajesh Kumar\",\n      \"accountNumberMasked\": \"XXXXXXXX7890\",\n      \"bankName\": \"State Bank of India\",\n      \"branchName\": \"BKC Mumbai\",\n      \"ifscCode\": \"SBIN0004321\",\n      \"accountType\": \"Savings\"\n    },\n    \"address\": {\n      \"state\": \"Maharashtra\",\n      \"city\": \"Mumbai\",\n      \"address\": \"Flat 402, Bandra East\",\n      \"pincode\": \"400051\"\n    },\n    \"nominee\": null,\n    \"applications\": [],\n    \"changeRequests\": []\n  }\n}"
+              "body": "{\n  \"success\": true,\n  \"message\": \"Success\",\n  \"data\": {\n    \"id\": 1,\n    \"userId\": 2,\n    \"employeeId\": \"EMP001\",\n    \"employeeName\": \"Rajesh Kumar\",\n    \"mobileNumber\": \"9168277239\",\n    \"email\": \"rajesh.kumar@example.com\",\n    \"dateOfBirth\": \"15 May 1962\",\n    \"dobIso\": \"1962-05-15\",\n    \"age\": 64,\n    \"gender\": \"Male\",\n    \"maskedAadhaar\": \"XXXX-XXXX-9012\",\n    \"panNumber\": \"ABCDE1234F\",\n    \"department\": \"Engineering\",\n    \"designation\": \"Senior Engineer\",\n    \"retirementDate\": \"31 May 2022\",\n    \"retirementDateIso\": \"2022-05-31\",\n    \"pensionType\": \"Superannuation\",\n    \"status\": \"Active\",\n    \"isActive\": true,\n    \"inactiveReason\": null,\n    \"statusChangedAt\": null,\n    \"isRemarriageExempt\": true,\n    \"isMarriedAfter60\": false,\n    \"marriageDate\": null,\n    \"nomineeEligible\": true,\n    \"nomineeIneligibleReason\": null,\n    \"bank\": {\n      \"accountHolderName\": \"Rajesh Kumar\",\n      \"accountNumberMasked\": \"123456787890\",\n      \"bankName\": \"State Bank of India\",\n      \"branchName\": \"BKC Mumbai\",\n      \"ifscCode\": \"SBIN0004321\",\n      \"accountType\": \"Savings\",\n      \"accountNumber\": \"123456787890\"\n    },\n    \"address\": {\n      \"state\": \"Maharashtra\",\n      \"city\": \"Mumbai\",\n      \"address\": \"Flat 402, Bandra East\",\n      \"pincode\": \"400051\"\n    },\n    \"nominee\": null,\n    \"applications\": [],\n    \"changeRequests\": []\n  }\n}"
             },
             {
               "name": "404 Not Found — Employee Not Found",
@@ -5827,6 +6028,45 @@
               ],
               "cookie": [],
               "body": "{\n  \"success\": false,\n  \"code\": \"INVALID_DATES\",\n  \"message\": \"Retirement date cannot be earlier than date of birth.\"\n}"
+            },
+            {
+              "name": "400 Bad Request — Immutable Employee ID",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"id\": 0,\n  \"employeeId\": \"{{employeeId}}\",\n  \"employeeName\": \"John Doe\",\n  \"mobileNumber\": \"{{userMobile}}\",\n  \"email\": \"john.doe@mmrda.gov.in\",\n  \"aadhaar\": \"123456789012\",\n  \"pan\": \"ABCDE1234F\",\n  \"dob\": \"1960-01-01\",\n  \"retirementDate\": \"2020-01-01\",\n  \"designation\": \"Officer\",\n  \"pensionType\": \"Superannuation\",\n  \"department\": \"MMRDA\",\n  \"gender\": \"Male\",\n  \"status\": \"Active\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/admin/employees",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "admin",
+                    "employees"
+                  ]
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": false,\n  \"code\": \"EMPLOYEE_ID_IMMUTABLE\",\n  \"message\": \"Employee ID is permanent and cannot be changed once created.\"\n}"
             }
           ]
         },
@@ -5881,7 +6121,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"success\": true,\n  \"message\": \"Success\",\n  \"data\": {\n    \"nomineeId\": 12,\n    \"employeeId\": \"EMP001\",\n    \"nomineeName\": \"Sunita Deshmukh\",\n    \"relationship\": \"Spouse\",\n    \"mobileNumber\": \"9876543245\",\n    \"email\": \"sunita.deshmukh@example.com\",\n    \"dateOfBirth\": \"15 May 1965\",\n    \"dobIso\": \"1965-05-15\",\n    \"gender\": \"Female\",\n    \"maskedAadhaar\": \"XXXX-XXXX-1012\",\n    \"hasAadhaar\": true,\n    \"panNumber\": \"XXXXX1234K\",\n    \"status\": \"ACTIVE\",\n    \"bank\": {\n      \"accountHolderName\": \"Sunita Deshmukh\",\n      \"bankName\": \"State Bank of India\",\n      \"branchName\": \"BKC Mumbai\",\n      \"accountNumberMasked\": \"XXXXXXXX0011\",\n      \"ifscCode\": \"SBIN0004321\",\n      \"accountType\": \"Savings\"\n    },\n    \"address\": {\n      \"state\": \"Maharashtra\",\n      \"city\": \"Mumbai\",\n      \"address\": \"Bandra East, Mumbai\",\n      \"pincode\": \"400051\"\n    },\n    \"transferredAt\": null,\n    \"previousPensionerName\": null,\n    \"deathDate\": null,\n    \"createdAt\": \"2026-12-20T09:30:00.000Z\",\n    \"updatedAt\": null\n  }\n}"
+              "body": "{\n  \"success\": true,\n  \"message\": \"Success\",\n  \"data\": {\n    \"nomineeId\": 12,\n    \"employeeId\": \"EMP001\",\n    \"nomineeName\": \"Sunita Deshmukh\",\n    \"relationship\": \"Spouse\",\n    \"mobileNumber\": \"9876543245\",\n    \"email\": \"sunita.deshmukh@example.com\",\n    \"dateOfBirth\": \"15 May 1965\",\n    \"dobIso\": \"1965-05-15\",\n    \"gender\": \"Female\",\n    \"maskedAadhaar\": \"XXXX-XXXX-1012\",\n    \"hasAadhaar\": true,\n    \"panNumber\": \"ABCDE1234K\",\n    \"status\": \"ACTIVE\",\n    \"bank\": {\n      \"accountHolderName\": \"Sunita Deshmukh\",\n      \"bankName\": \"State Bank of India\",\n      \"branchName\": \"BKC Mumbai\",\n      \"accountNumberMasked\": \"309812340011\",\n      \"ifscCode\": \"SBIN0004321\",\n      \"accountType\": \"Savings\",\n      \"accountNumber\": \"309812340011\"\n    },\n    \"address\": {\n      \"state\": \"Maharashtra\",\n      \"city\": \"Mumbai\",\n      \"address\": \"Bandra East, Mumbai\",\n      \"pincode\": \"400051\"\n    },\n    \"transferredAt\": null,\n    \"previousPensionerName\": null,\n    \"deathDate\": null,\n    \"createdAt\": \"2026-12-20T09:30:00.000Z\",\n    \"updatedAt\": null\n  }\n}"
             },
             {
               "name": "404 Not Found — Employee Not Found",
@@ -6328,7 +6568,7 @@
                 }
               ],
               "cookie": [],
-              "body": "{\n  \"success\": true,\n  \"message\": \"Spouse nominee details saved and activated for employee.\",\n  \"data\": {\n    \"nomineeId\": 12,\n    \"employeeId\": \"EMP001\",\n    \"nomineeName\": \"Sunita Deshmukh\",\n    \"relationship\": \"Spouse\",\n    \"mobileNumber\": \"9876543245\",\n    \"email\": \"sunita.deshmukh@example.com\",\n    \"dateOfBirth\": \"15 May 1965\",\n    \"dobIso\": \"1965-05-15\",\n    \"gender\": \"Female\",\n    \"maskedAadhaar\": \"XXXX-XXXX-1012\",\n    \"hasAadhaar\": true,\n    \"panNumber\": \"XXXXX1234K\",\n    \"status\": \"ACTIVE\",\n    \"bank\": {\n      \"accountHolderName\": \"Sunita Deshmukh\",\n      \"bankName\": \"State Bank of India\",\n      \"branchName\": \"BKC Mumbai\",\n      \"accountNumberMasked\": \"XXXXXXXX0011\",\n      \"ifscCode\": \"SBIN0004321\",\n      \"accountType\": \"Savings\"\n    },\n    \"address\": {\n      \"state\": \"Maharashtra\",\n      \"city\": \"Mumbai\",\n      \"address\": \"Bandra East, Mumbai\",\n      \"pincode\": \"400051\"\n    },\n    \"transferredAt\": null,\n    \"previousPensionerName\": null,\n    \"deathDate\": null,\n    \"createdAt\": \"2026-12-20T09:30:00.000Z\",\n    \"updatedAt\": null\n  }\n}"
+              "body": "{\n  \"success\": true,\n  \"message\": \"Spouse nominee details saved and activated for employee.\",\n  \"data\": {\n    \"nomineeId\": 12,\n    \"employeeId\": \"EMP001\",\n    \"nomineeName\": \"Sunita Deshmukh\",\n    \"relationship\": \"Spouse\",\n    \"mobileNumber\": \"9876543245\",\n    \"email\": \"sunita.deshmukh@example.com\",\n    \"dateOfBirth\": \"15 May 1965\",\n    \"dobIso\": \"1965-05-15\",\n    \"gender\": \"Female\",\n    \"maskedAadhaar\": \"XXXX-XXXX-1012\",\n    \"hasAadhaar\": true,\n    \"panNumber\": \"ABCDE1234K\",\n    \"status\": \"ACTIVE\",\n    \"bank\": {\n      \"accountHolderName\": \"Sunita Deshmukh\",\n      \"bankName\": \"State Bank of India\",\n      \"branchName\": \"BKC Mumbai\",\n      \"accountNumberMasked\": \"309812340011\",\n      \"ifscCode\": \"SBIN0004321\",\n      \"accountType\": \"Savings\",\n      \"accountNumber\": \"309812340011\"\n    },\n    \"address\": {\n      \"state\": \"Maharashtra\",\n      \"city\": \"Mumbai\",\n      \"address\": \"Bandra East, Mumbai\",\n      \"pincode\": \"400051\"\n    },\n    \"transferredAt\": null,\n    \"previousPensionerName\": null,\n    \"deathDate\": null,\n    \"createdAt\": \"2026-12-20T09:30:00.000Z\",\n    \"updatedAt\": null\n  }\n}"
             },
             {
               "name": "403 Forbidden — Married at/after Age 60",
@@ -6726,6 +6966,45 @@
               ],
               "cookie": [],
               "body": "{\n  \"success\": false,\n  \"code\": \"VALIDATION_ERROR\",\n  \"message\": \"Request validation failed.\",\n  \"details\": [\n    {\n      \"field\": \"mobileNo\",\n      \"message\": \"Enter a valid 10-digit Indian mobile number.\"\n    }\n  ]\n}"
+            },
+            {
+              "name": "400 Bad Request — Invalid Staff Role",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"targetUserId\": 0,\n  \"fullName\": \"Accountant User\",\n  \"mobileNo\": \"{{accountantMobile}}\",\n  \"userGroupId\": 3,\n  \"employeeId\": \"ACC-001\",\n  \"isActive\": true\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/admin/users",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "admin",
+                    "users"
+                  ]
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": false,\n  \"code\": \"INVALID_STAFF_ROLE\",\n  \"message\": \"Staff account role must be Admin or Accountant. Use Pensioner Directory to add pensioners.\"\n}"
             }
           ]
         },
