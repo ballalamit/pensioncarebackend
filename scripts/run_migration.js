@@ -24,7 +24,8 @@ async function runSqlFile(filePath) {
   const fullPath = path.resolve(filePath);
   const name = path.basename(fullPath);
   const rawSql = fs.readFileSync(fullPath, 'utf8');
-  const batches = rawSql
+  const sanitizedSql = rawSql.replace(/^\s*USE\s+\[[^\]]+\]\s*;?\s*$/gim, '');
+  const batches = sanitizedSql
     .split(/^\s*GO\s*$/gim)
     .map((b) => b.trim())
     .filter(Boolean);

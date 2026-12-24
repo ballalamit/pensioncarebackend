@@ -7,20 +7,12 @@ const getMyNominee = asyncHandler(async (req, res) => {
   return sendSuccess(res, { data });
 });
 
-const upsertMyNominee = asyncHandler(async (req, res) => {
-  const data = await nomineesService.upsertMyNominee(req.user, req.body);
-  return sendSuccess(res, {
-    message: 'Nominee details saved and activated.',
-    data,
-  });
+const upsertMyNominee = asyncHandler(async () => {
+  await nomineesService.rejectPensionerNomineeMutation();
 });
 
-const deleteMyNominee = asyncHandler(async (req, res) => {
-  const data = await nomineesService.deleteMyNominee(req.user);
-  return sendSuccess(res, {
-    message: 'Nominee removed successfully.',
-    data,
-  });
+const deleteMyNominee = asyncHandler(async () => {
+  await nomineesService.rejectPensionerNomineeMutation();
 });
 
 const getAdminEmployeeNominee = asyncHandler(async (req, res) => {

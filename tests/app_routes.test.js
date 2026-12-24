@@ -633,4 +633,26 @@ test('End-to-end auth, refresh, FAQs, window guard, form confirm, Aadhaar QR, su
   assert.equal(csvRes.status, 200);
   const csvText = await csvRes.text();
   assert.ok(csvText.includes("'=FormulaAttackName"));
+
+  // 7. Pensioners cannot add, update, or delete nominees (Admin-only)
+  const pensionerPutNominee = await fetch(`${baseUrl}/api/v1/pensioner/nominee`, {
+    method: 'PUT',
+    headers: {
+      Authorization: `Bearer ${userToken}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      nomineeName: 'Test Nominee',
+      relationship: 'Spouse',
+      mobileNumber: '9876500000',
+    }),
+  });
+  assert.equal(pensionerPutNominee.status, 403);
+  assert.equal((await pensionerPutNominee.json()).code, 'ADMIN_ONLY_NOMINEE_MANAGEMENT');
+
+  const pensionerDelNominee = await fetch(`${baseUrl}/api/v1/pensioner/nominee`, {
+    method: 'DELETE',
+    headers: { Authorization: `Bearer ${userToken}` },
+  });
+  assert.equal(pensionerDelNominee.status, 403);
 });

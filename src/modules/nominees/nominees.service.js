@@ -158,15 +158,12 @@ async function upsertNomineeForEmployeeRecord({ emp, actorUserId, payload }) {
   return mapNomineeDto(saved);
 }
 
-async function upsertMyNominee(user, payload) {
-  if (!user.employeeId) {
-    throw new AppError('No employee profile linked to this user.', 404, 'EMPLOYEE_NOT_LINKED');
-  }
-  const emp = await nomineesRepository.getEmployeeSummaryByCode(user.employeeId);
-  if (!emp) {
-    throw new AppError('Employee record not found.', 404, 'EMPLOYEE_NOT_FOUND');
-  }
-  return upsertNomineeForEmployeeRecord({ emp, actorUserId: user.userId, payload });
+async function rejectPensionerNomineeMutation() {
+  throw new AppError(
+    'Only MMRDA Admin can add, update, or remove a nominee.',
+    403,
+    'ADMIN_ONLY_NOMINEE_MANAGEMENT'
+  );
 }
 
 async function upsertNomineeForAdmin(adminUser, employeeId, payload) {
@@ -175,21 +172,6 @@ async function upsertNomineeForAdmin(adminUser, employeeId, payload) {
     throw new AppError('Employee record not found.', 404, 'EMPLOYEE_NOT_FOUND');
   }
   return upsertNomineeForEmployeeRecord({ emp, actorUserId: adminUser.userId, payload });
-}
-
-async function deleteMyNominee(user) {
-  if (!user.employeeId) {
-    throw new AppError('No employee profile linked to this user.', 404, 'EMPLOYEE_NOT_LINKED');
-  }
-  const emp = await nomineesRepository.getEmployeeSummaryByCode(user.employeeId);
-  if (!emp) {
-    throw new AppError('Employee record not found.', 404, 'EMPLOYEE_NOT_FOUND');
-  }
-  const removed = await nomineesRepository.removeActiveNominee(emp.empId);
-  if (!removed) {
-    throw new AppError('No active nominee found to remove.', 404, 'NOMINEE_NOT_FOUND');
-  }
-  return { removed: true };
 }
 
 async function deleteNomineeForAdmin(employeeId) {
@@ -254,9 +236,8 @@ async function transferPensionToNominee(adminUser, employeeId, { deathDate, rema
 module.exports = {
   checkNomineeEligibility,
   getMyNominee,
-  upsertMyNominee,
+  rejectPensionerNomineeMutation,
   upsertNomineeForAdmin,
-  deleteMyNominee,
   deleteNomineeForAdmin,
   getNomineeForAdmin,
   transferPensionToNominee,

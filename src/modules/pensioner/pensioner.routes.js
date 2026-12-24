@@ -8,7 +8,6 @@ const {
   verifyChangeMobileSchema,
 } = require('./pensioner.validator');
 const pensionerController = require('./pensioner.controller');
-const { upsertNomineeSchema } = require('../nominees/nominees.validator');
 const nomineesController = require('../nominees/nominees.controller');
 
 const router = express.Router();
@@ -20,7 +19,7 @@ router.get('/profile', pensionerController.getProfile);
 router.put('/profile', validate(updateProfileSchema), pensionerController.updateProfile);
 
 router.get('/nominee', nomineesController.getMyNominee);
-router.put('/nominee', validate(upsertNomineeSchema), nomineesController.upsertMyNominee);
+router.put('/nominee', nomineesController.upsertMyNominee);
 router.delete('/nominee', nomineesController.deleteMyNominee);
 
 router.post(
