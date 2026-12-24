@@ -63,4 +63,38 @@ test('checkNomineeEligibility blocks marriage at or after age 60', () => {
     }).eligible,
     true
   );
+
+  // Current age >= 60, but married BEFORE age 60 -> eligible
+  assert.equal(
+    checkNomineeEligibility({
+      dob: '1960-01-01',
+      isMarriedAfter60: false,
+      marriageDate: '2010-05-01',
+      hasRemarriageDeclaration: false,
+    }).eligible,
+    true
+  );
+
+  // Married at/after age 60 by marriageDate -> blocked
+  assert.equal(
+    checkNomineeEligibility({
+      dob: '1960-01-01',
+      isMarriedAfter60: false,
+      marriageDate: '2021-05-01',
+      hasRemarriageDeclaration: false,
+    }).eligible,
+    false
+  );
+
+  // Family Pension recipient -> blocked from adding another nominee
+  assert.equal(
+    checkNomineeEligibility({
+      dob: '1970-01-01',
+      pensionType: 'Family Pension',
+      isMarriedAfter60: false,
+      marriageDate: null,
+      hasRemarriageDeclaration: false,
+    }).eligible,
+    false
+  );
 });

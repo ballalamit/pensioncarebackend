@@ -135,8 +135,34 @@ async function reviewChangeRequest({ changeRequestId, decision, rejectedReason, 
     );
     const reqRow = res.recordset && res.recordset[0];
     if (!reqRow) return null;
+    if (reqRow.Status !== null && reqRow.Status !== undefined) {
+      return { alreadyReviewed: true };
+    }
+
+    const empRes = await tx.query(
+      'SELECT TOP 1 Id, UserID FROM dbo.employees WHERE employee_Id = @EmpId',
+      { EmpId: reqRow.EmpId }
+    );
+    const empRow = empRes.recordset && empRes.recordset[0];
+    if (!empRow) {
+      return { employeeNotFound: true };
+    }
 
     const approvedBit = decision === 'APPROVED' ? 1 : 0;
+
+    if (approvedBit === 1) {
+      const conflictRes = await tx.query(
+        `SELECT TOP 1 UserID
+         FROM dbo.users
+         WHERE RTRIM(MobileNo) = @NewNum
+           AND Deleted = 0
+           AND UserID <> @TargetUserId`,
+        { NewNum: String(reqRow.NewNumber).trim(), TargetUserId: empRow.UserID }
+      );
+      if (conflictRes.recordset && conflictRes.recordset[0]) {
+        return { mobileTaken: true };
+      }
+    }
 
     await tx.query(
       `UPDATE dbo.change_request
@@ -156,25 +182,28 @@ async function reviewChangeRequest({ changeRequestId, decision, rejectedReason, 
 
     if (approvedBit === 1) {
       await tx.query(
-        `UPDATE U
+        `UPDATE dbo.users
          SET
-            U.MobileNo = @NewNum,
-            U.LastModifiedBy = @AdminUserId,
-            U.LastModifiedOn = SYSDATETIME()
-         FROM dbo.users AS U
-         INNER JOIN dbo.employees AS E ON E.UserID = U.UserID
-         WHERE E.employee_Id = @EmpId AND U.Deleted = 0`,
-        { NewNum: reqRow.NewNumber, EmpId: reqRow.EmpId, AdminUserId: adminUserId }
+            MobileNo = @NewNum,
+            LastModifiedBy = @AdminUserId,
+            LastModifiedOn = SYSDATETIME()
+         WHERE UserID = @TargetUserId AND Deleted = 0`,
+        {
+          NewNum: String(reqRow.NewNumber).trim(),
+          TargetUserId: empRow.UserID,
+          AdminUserId: adminUserId,
+        }
+      );
+
+      await tx.query(
+        'UPDATE dbo.user_session SET isActive = 0, EndedOn = SYSDATETIME() WHERE UserID = @TargetUserId AND isActive = 1',
+        { TargetUserId: empRow.UserID }
       );
     }
 
-    const empRes = await tx.query(
-      'SELECT TOP 1 Id, UserID FROM dbo.employees WHERE employee_Id = @EmpId',
-      { EmpId: reqRow.EmpId }
-    );
     return {
-      empNumericId: empRes.recordset && empRes.recordset[0] ? empRes.recordset[0].Id : null,
-      empUserId: empRes.recordset && empRes.recordset[0] ? empRes.recordset[0].UserID : null,
+      empNumericId: empRow.Id,
+      empUserId: empRow.UserID,
       newNumber: reqRow.NewNumber,
     };
   });
@@ -226,27 +255,31 @@ async function upsertEmployee({
   adminUserId,
 }) {
   return withTransaction(async (tx) => {
-    const dupRes = await tx.query(
-      'SELECT TOP 1 Id FROM dbo.employees WHERE employee_Id = @EmployeeId AND Id <> @Id',
-      { EmployeeId: employeeId, Id: id || 0 }
-    );
-    if (dupRes.recordset && dupRes.recordset[0]) {
-      return { duplicate: 'employeeId' };
-    }
-
     let empNumericId = id || 0;
     let empUserId = null;
 
     if (empNumericId > 0) {
       const existingEmpRes = await tx.query(
-        'SELECT TOP 1 Id, UserID FROM dbo.employees WHERE Id = @Id',
+        'SELECT TOP 1 Id, UserID, employee_Id FROM dbo.employees WHERE Id = @Id',
         { Id: empNumericId }
       );
       if (!existingEmpRes.recordset || !existingEmpRes.recordset[0]) {
         empNumericId = 0;
       } else {
         empUserId = existingEmpRes.recordset[0].UserID;
+        const existingCode = existingEmpRes.recordset[0].employee_Id;
+        if (employeeId && existingCode && employeeId.trim() !== existingCode.trim()) {
+          return { immutableEmployeeId: true };
+        }
       }
+    }
+
+    const dupRes = await tx.query(
+      'SELECT TOP 1 Id FROM dbo.employees WHERE employee_Id = @EmployeeId AND Id <> @Id',
+      { EmployeeId: employeeId, Id: empNumericId }
+    );
+    if (dupRes.recordset && dupRes.recordset[0]) {
+      return { duplicate: 'employeeId' };
     }
 
     if (mobileNumber) {
@@ -317,7 +350,6 @@ async function upsertEmployee({
         `UPDATE dbo.users
          SET
             FullName = @FullName,
-            EmployeeId = @EmployeeId,
             MobileNo = COALESCE(@MobileNumber, MobileNo),
             Email = COALESCE(@Email, Email),
             isActive = @IsActive,
@@ -328,7 +360,6 @@ async function upsertEmployee({
         {
           UserID: empUserId,
           FullName: employeeName,
-          EmployeeId: employeeId,
           MobileNumber: mobileNumber || null,
           Email: email || null,
           IsActive: activeBit,
@@ -340,7 +371,6 @@ async function upsertEmployee({
       await tx.query(
         `UPDATE dbo.employees
          SET
-            employee_Id = @EmployeeId,
             aadhaar_encrypted = COALESCE(@AadhaarEnc, aadhaar_encrypted),
             pan_encrypted = COALESCE(@PanEnc, pan_encrypted),
             dob = COALESCE(@Dob, dob),
@@ -350,7 +380,10 @@ async function upsertEmployee({
             department = COALESCE(@Department, department),
             gender = COALESCE(@Gender, gender),
             status = COALESCE(@Status, status),
-            inactive_reason = @InactiveReason,
+            inactive_reason = CASE
+              WHEN COALESCE(@Status, status) = 'Active' THEN NULL
+              ELSE COALESCE(@InactiveReason, inactive_reason)
+            END,
             is_married_after_60 = @MarriedAfter60,
             marriage_date = @MarriageDate,
             status_changed_at = CASE WHEN ISNULL(status, 'Active') <> COALESCE(@Status, status) THEN SYSDATETIME() ELSE status_changed_at END,
@@ -360,7 +393,6 @@ async function upsertEmployee({
          WHERE Id = @Id`,
         {
           Id: empNumericId,
-          EmployeeId: employeeId,
           AadhaarEnc: aadhaarEncrypted || null,
           PanEnc: panEncrypted || null,
           Dob: dob || null,
@@ -416,6 +448,17 @@ async function listUserGroups() {
 }
 
 async function saveUser({ targetUserId, fullName, mobileNo, userGroupId, employeeId, isActive, adminUserId, sessionId }) {
+  const grpRes = await query(
+    `SELECT TOP 1 COALESCE(RoleCode, UPPER(UserGroupName)) AS RoleCode, IsCreateUserAllow
+     FROM dbo.user_group
+     WHERE UserGroupID = @GroupId AND Deleted = 0 AND isActive = 1`,
+    { GroupId: userGroupId }
+  );
+  const targetGroup = grpRes.recordset && grpRes.recordset[0];
+  if (!targetGroup || !['ADMIN', 'ACCOUNTANT'].includes(targetGroup.RoleCode)) {
+    return { invalidStaffGroup: true };
+  }
+
   const isDup = await authRepository.isMobileRegistered(mobileNo, {
     excludeUserId: targetUserId || 0,
   });
@@ -424,15 +467,8 @@ async function saveUser({ targetUserId, fullName, mobileNo, userGroupId, employe
   }
 
   if (targetUserId > 0) {
-    const grpRes = await query(
-      `SELECT TOP 1 COALESCE(RoleCode, UPPER(UserGroupName)) AS RoleCode, IsCreateUserAllow
-       FROM dbo.user_group
-       WHERE UserGroupID = @GroupId AND Deleted = 0 AND isActive = 1`,
-      { GroupId: userGroupId }
-    );
-    const targetGroup = grpRes.recordset && grpRes.recordset[0];
     const targetIsAdmin =
-      targetGroup && (targetGroup.RoleCode === 'ADMIN' || Boolean(targetGroup.IsCreateUserAllow));
+      targetGroup.RoleCode === 'ADMIN' || Boolean(targetGroup.IsCreateUserAllow);
 
     if (!isActive || !targetIsAdmin) {
       const otherAdmins = await query(
@@ -633,6 +669,52 @@ async function setEmployeeStatus({ employeeId, isActive, inactiveReason = null, 
   });
 }
 
+async function getEmployeeDetailExtras(employeeId) {
+  const [appsRes, changeRes] = await Promise.all([
+    query(
+      `SELECT
+          Id,
+          APPLICATION_ID,
+          verification_year,
+          application_status,
+          current_stage,
+          aadhaar_verification_status,
+          aadhaar_unverified_reason,
+          submitted_at,
+          application_date,
+          application_approved_date,
+          rejection_reason,
+          accountant_status,
+          accountant_remarks,
+          employment_status,
+          remarriage_status
+       FROM dbo.applications
+       WHERE employee_id = @EmployeeId
+       ORDER BY verification_year DESC, Id DESC`,
+      { EmployeeId: employeeId }
+    ),
+    query(
+      `SELECT
+          ChangeRequestID,
+          OldNumber,
+          NewNumber,
+          CreatedDate,
+          Status,
+          RejectedReason,
+          ReviewedOn
+       FROM dbo.change_request
+       WHERE EmpId = @EmployeeId
+       ORDER BY ChangeRequestID DESC`,
+      { EmployeeId: employeeId }
+    ),
+  ]);
+
+  return {
+    applications: appsRes.recordset || [],
+    changeRequests: changeRes.recordset || [],
+  };
+}
+
 module.exports = {
   getDashboardStats,
   listApplications,
@@ -640,6 +722,7 @@ module.exports = {
   listChangeRequests,
   reviewChangeRequest,
   listEmployees,
+  getEmployeeDetailExtras,
   upsertEmployee,
   setEmployeeStatus,
   listUsers,

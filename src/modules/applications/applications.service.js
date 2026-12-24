@@ -1,5 +1,5 @@
 const AppError = require('../../core/errors/AppError');
-const { encryptText, decryptText, maskAadhaar, maskAccountNumber } = require('../../core/utils/crypto.util');
+const { encryptText, decryptText, maskAadhaar } = require('../../core/utils/crypto.util');
 const { calculateAge, formatDisplayDate } = require('../../core/utils/date.util');
 const configService = require('../config/config.service');
 const notificationsService = require('../notifications/notifications.service');
@@ -46,7 +46,8 @@ function mapApplicationDto(row, bankRow = null) {
     bank: bankRow
       ? {
           accountHolderName: bankRow.account_holder_name || '',
-          accountNumberMasked: maskAccountNumber(rawAcc),
+          accountNumber: rawAcc || '',
+          accountNumberMasked: rawAcc || '',
           bankName: bankRow.bank_name || '',
           branchName: bankRow.branch_name || '',
           ifscCode: bankRow.ifsc_code || '',
@@ -62,7 +63,7 @@ async function getCurrentApplication(user) {
   }
   const windowInfo = await configService.getVerificationWindow();
   const [app, bundle] = await Promise.all([
-    applicationsRepository.getCurrentYearApplication(user.employeeId, windowInfo.year),
+    applicationsRepository.getCurrentYearApplication(user.employeeId, windowInfo.year, user.userId),
     pensionerRepository.getEmployeeBundleByEmployeeId(user.employeeId),
   ]);
 
@@ -77,7 +78,8 @@ async function getVerificationHistory(user) {
   const windowInfo = await configService.getVerificationWindow();
   const rows = await applicationsRepository.getVerificationHistory(
     user.employeeId,
-    windowInfo.year
+    windowInfo.year,
+    user.userId
   );
 
   return rows.map((r) => ({
@@ -94,7 +96,11 @@ async function getApplicationDetails(user, applicationNumber) {
   if (!row) {
     throw new AppError('Application not found.', 404, 'APPLICATION_NOT_FOUND');
   }
-  if (user.roleCode === 'USER' && row.employee_id !== user.employeeId) {
+  if (
+    user.roleCode === 'USER' &&
+    (row.employee_id !== user.employeeId ||
+      (row.applicant_user_id && row.applicant_user_id !== user.userId))
+  ) {
     throw new AppError('Forbidden.', 403, 'FORBIDDEN');
   }
   const [bundle, history] = await Promise.all([
@@ -124,7 +130,8 @@ async function saveApplicationForm(user, payload, { isProceed = false } = {}) {
 
   const existing = await applicationsRepository.getCurrentYearApplication(
     user.employeeId,
-    windowInfo.year
+    windowInfo.year,
+    user.userId
   );
   if (existing && LOCKED_STATUSES.includes(String(existing.application_status).toUpperCase())) {
     throw new AppError(
@@ -164,6 +171,7 @@ async function saveApplicationForm(user, payload, { isProceed = false } = {}) {
   const applicationNumber = await applicationsRepository.upsertDraftApplication({
     employeeId: user.employeeId,
     empNumericId: bundle.employee.Id,
+    applicantUserId: user.userId,
     year: windowInfo.year,
     bank: payload.bank,
     bankAccountEncrypted: bankAccEnc,
@@ -197,7 +205,10 @@ async function submitApplication(user, applicationNumber, payload = {}) {
   if (!row) {
     throw new AppError('Application not found.', 404, 'APPLICATION_NOT_FOUND');
   }
-  if (row.employee_id !== user.employeeId) {
+  if (
+    row.employee_id !== user.employeeId ||
+    (row.applicant_user_id && row.applicant_user_id !== user.userId)
+  ) {
     throw new AppError('Forbidden.', 403, 'FORBIDDEN');
   }
   if (LOCKED_STATUSES.includes(String(row.application_status).toUpperCase())) {

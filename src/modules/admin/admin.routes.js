@@ -48,6 +48,7 @@ router.patch(
 );
 
 router.get('/employees', adminController.listEmployees);
+router.get('/employees/:employeeId', adminController.getEmployeeDetail);
 router.post('/employees', validate(upsertEmployeeSchema), adminController.upsertEmployee);
 router.patch(
   '/employees/:employeeId/status',

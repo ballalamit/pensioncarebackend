@@ -5569,6 +5569,121 @@
           ]
         },
         {
+          "name": "Get Employee Detail",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/admin/employees/{{employeeId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "admin",
+                "employees",
+                "{{employeeId}}"
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "200 OK — Full Employee Details",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/admin/employees/{{employeeId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "admin",
+                    "employees",
+                    "{{employeeId}}"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Success\",\n  \"data\": {\n    \"id\": 1,\n    \"userId\": 2,\n    \"employeeId\": \"EMP001\",\n    \"employeeName\": \"Rajesh Kumar\",\n    \"mobileNumber\": \"9168277239\",\n    \"email\": \"rajesh.kumar@example.com\",\n    \"dateOfBirth\": \"15 May 1962\",\n    \"dobIso\": \"1962-05-15\",\n    \"age\": 64,\n    \"gender\": \"Male\",\n    \"maskedAadhaar\": \"XXXX-XXXX-9012\",\n    \"panNumber\": \"XXXXX1234F\",\n    \"department\": \"Engineering\",\n    \"designation\": \"Senior Engineer\",\n    \"retirementDate\": \"31 May 2022\",\n    \"retirementDateIso\": \"2022-05-31\",\n    \"pensionType\": \"Superannuation\",\n    \"status\": \"Active\",\n    \"isActive\": true,\n    \"inactiveReason\": null,\n    \"statusChangedAt\": null,\n    \"isRemarriageExempt\": true,\n    \"isMarriedAfter60\": false,\n    \"marriageDate\": null,\n    \"nomineeEligible\": true,\n    \"nomineeIneligibleReason\": null,\n    \"bank\": {\n      \"accountHolderName\": \"Rajesh Kumar\",\n      \"accountNumberMasked\": \"XXXXXXXX7890\",\n      \"bankName\": \"State Bank of India\",\n      \"branchName\": \"BKC Mumbai\",\n      \"ifscCode\": \"SBIN0004321\",\n      \"accountType\": \"Savings\"\n    },\n    \"address\": {\n      \"state\": \"Maharashtra\",\n      \"city\": \"Mumbai\",\n      \"address\": \"Flat 402, Bandra East\",\n      \"pincode\": \"400051\"\n    },\n    \"nominee\": null,\n    \"applications\": [],\n    \"changeRequests\": []\n  }\n}"
+            },
+            {
+              "name": "404 Not Found — Employee Not Found",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/admin/employees/{{employeeId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "admin",
+                    "employees",
+                    "{{employeeId}}"
+                  ]
+                }
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": false,\n  \"code\": \"EMPLOYEE_NOT_FOUND\",\n  \"message\": \"Employee record not found.\"\n}"
+            },
+            {
+              "name": "403 Forbidden — Admin Role Required",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/admin/employees/{{employeeId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "admin",
+                    "employees",
+                    "{{employeeId}}"
+                  ]
+                }
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": false,\n  \"code\": \"FORBIDDEN\",\n  \"message\": \"Access denied. Requires Admin permissions.\"\n}"
+            }
+          ]
+        },
+        {
           "name": "Create / Update Employee",
           "request": {
             "method": "POST",

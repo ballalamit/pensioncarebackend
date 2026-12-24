@@ -3,8 +3,6 @@ const {
   encryptText,
   decryptText,
   maskAadhaar,
-  maskPan,
-  maskAccountNumber,
 } = require('../../core/utils/crypto.util');
 const { calculateAge, formatDisplayDate } = require('../../core/utils/date.util');
 const authRepository = require('../auth/auth.repository');
@@ -12,12 +10,22 @@ const notificationsService = require('../notifications/notifications.service');
 const nomineesRepository = require('./nominees.repository');
 
 function checkNomineeEligibility(emp) {
+  if (String(emp.pensionType || '').trim().toLowerCase() === 'family pension') {
+    return {
+      eligible: false,
+      reason: 'Family Pension recipients cannot register another nominee.',
+    };
+  }
+
   const age = calculateAge(emp.dob);
   const marriedAfter60Flag = Boolean(emp.isMarriedAfter60);
-  const marriedWithAge60 =
-    age !== null && age >= 60 && (Boolean(emp.marriageDate) || Boolean(emp.hasRemarriageDeclaration));
+  const ageAtMarriage = emp.marriageDate ? calculateAge(emp.dob, emp.marriageDate) : null;
+  const marriedAtOrAfter60 =
+    ageAtMarriage !== null
+      ? ageAtMarriage >= 60
+      : age !== null && age >= 60 && Boolean(emp.hasRemarriageDeclaration);
 
-  if (marriedAfter60Flag || marriedWithAge60) {
+  if (marriedAfter60Flag || marriedAtOrAfter60) {
     return {
       eligible: false,
       reason:
@@ -45,7 +53,7 @@ function mapNomineeDto(row) {
     gender: row.gender || '',
     maskedAadhaar: maskAadhaar(rawAadhaar),
     hasAadhaar: Boolean(row.aadhaar_encrypted),
-    panNumber: rawPan ? maskPan(rawPan) : '',
+    panNumber: rawPan || '',
     status: row.nominee_status || 'ACTIVE',
     bank:
       row.bank_name || row.bank_account_number_encrypted
@@ -53,7 +61,8 @@ function mapNomineeDto(row) {
             accountHolderName: row.bank_account_holder_name || '',
             bankName: row.bank_name || '',
             branchName: row.branch_name || '',
-            accountNumberMasked: maskAccountNumber(rawBankAcc),
+            accountNumber: rawBankAcc || '',
+            accountNumberMasked: rawBankAcc || '',
             ifscCode: row.ifsc_code || '',
             accountType: row.bank_account_type || 'Savings',
           }

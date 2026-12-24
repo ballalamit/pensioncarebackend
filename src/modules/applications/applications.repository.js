@@ -1,6 +1,7 @@
+const crypto = require('crypto');
 const { query, withTransaction } = require('../../config/db');
 
-async function getCurrentYearApplication(employeeId, year) {
+async function getCurrentYearApplication(employeeId, year, userId = null) {
   const result = await query(
     `SELECT TOP 1
         A.*,
@@ -14,8 +15,9 @@ async function getCurrentYearApplication(employeeId, year) {
      WHERE A.employee_id = @EmployeeId
        AND A.verification_year = @Year
        AND ISNULL(A.application_status, '') <> 'CANCELLED'
+       AND (@UserId IS NULL OR A.applicant_user_id IS NULL OR A.applicant_user_id = @UserId)
      ORDER BY A.Id DESC`,
-    { EmployeeId: employeeId, Year: year }
+    { EmployeeId: employeeId, Year: year, UserId: userId }
   );
   return (result.recordset && result.recordset[0]) || null;
 }
@@ -53,7 +55,7 @@ async function getApplicationByNumber(applicationNumber) {
   return (result.recordset && result.recordset[0]) || null;
 }
 
-async function getVerificationHistory(employeeId, excludeYear = null) {
+async function getVerificationHistory(employeeId, excludeYear = null, userId = null) {
   const result = await query(
     `SELECT
         Id,
@@ -68,9 +70,11 @@ async function getVerificationHistory(employeeId, excludeYear = null) {
         rejection_reason
      FROM dbo.applications
      WHERE employee_id = @EmployeeId
+       AND ISNULL(application_status, '') <> 'CANCELLED'
        AND (@ExcludeYear IS NULL OR verification_year <> @ExcludeYear OR application_status = 'APPROVED')
+       AND (@UserId IS NULL OR applicant_user_id IS NULL OR applicant_user_id = @UserId)
      ORDER BY verification_year DESC, Id DESC`,
-    { EmployeeId: employeeId, ExcludeYear: excludeYear }
+    { EmployeeId: employeeId, ExcludeYear: excludeYear, UserId: userId }
   );
   return result.recordset || [];
 }
@@ -78,6 +82,7 @@ async function getVerificationHistory(employeeId, excludeYear = null) {
 async function upsertDraftApplication({
   employeeId,
   empNumericId,
+  applicantUserId = null,
   year,
   bank,
   bankAccountEncrypted,
@@ -141,15 +146,16 @@ async function upsertDraftApplication({
       }
     }
 
-    // 2. Check if active (non-cancelled) application already exists for this employee + year
+    // 2. Check if active (non-cancelled) application already exists for this employee + year + applicant
     const existingAppRes = await tx.query(
       `SELECT TOP 1 Id, APPLICATION_ID, application_status, aadhaar_verification_status
        FROM dbo.applications
        WHERE employee_id = @EmployeeId
          AND verification_year = @Year
          AND ISNULL(application_status, '') <> 'CANCELLED'
+         AND (@ApplicantUserId IS NULL OR applicant_user_id IS NULL OR applicant_user_id = @ApplicantUserId)
        ORDER BY Id DESC`,
-      { EmployeeId: employeeId, Year: year }
+      { EmployeeId: employeeId, Year: year, ApplicantUserId: applicantUserId }
     );
     const existingApp = existingAppRes.recordset && existingAppRes.recordset[0];
 
@@ -163,6 +169,7 @@ async function upsertDraftApplication({
       await tx.query(
         `UPDATE dbo.applications
          SET
+            applicant_user_id = COALESCE(applicant_user_id, @ApplicantUserId),
             employment_status = COALESCE(@EmploymentStatus, employment_status),
             remarriage_status = COALESCE(@RemarriageStatus, remarriage_status),
             remarriage_date = @RemarriageDate,
@@ -177,6 +184,7 @@ async function upsertDraftApplication({
          WHERE Id = @Id`,
         {
           Id: appNumericId,
+          ApplicantUserId: applicantUserId || null,
           EmploymentStatus: employmentStatus,
           RemarriageStatus: remarriageStatus,
           RemarriageDate: remarriageDate || null,
@@ -190,19 +198,20 @@ async function upsertDraftApplication({
     } else {
       const insertRes = await tx.query(
         `INSERT INTO dbo.applications
-            (APPLICATION_ID, employee_id, application_date, verification_year,
+            (APPLICATION_ID, employee_id, applicant_user_id, application_date, verification_year,
              employment_status, remarriage_status, remarriage_date, is_remarriage_exempt,
              certificate_declaration, aadhaar_verification_status, application_status,
              current_stage, place, declaration_date, UserSessionId, CreatedBy, createdOn, updated_at)
          OUTPUT INSERTED.Id
          VALUES
-            (@TempId, @EmployeeId, SYSDATETIME(), @Year,
+            (@TempId, @EmployeeId, @ApplicantUserId, SYSDATETIME(), @Year,
              @EmploymentStatus, @RemarriageStatus, @RemarriageDate, @IsRemarriageExempt,
              @CertDecl, 'PENDING', 'DRAFT',
              'DRAFT', @Place, @DeclDate, @UserSessionId, @CreatedBy, SYSDATETIME(), SYSDATETIME())`,
         {
-          TempId: `TMP-${Date.now().toString().slice(-10)}`,
+          TempId: `TMP-${crypto.randomBytes(6).toString('hex')}`,
           EmployeeId: employeeId,
+          ApplicantUserId: applicantUserId || null,
           Year: year,
           EmploymentStatus: employmentStatus ?? 0,
           RemarriageStatus: remarriageStatus ?? 0,

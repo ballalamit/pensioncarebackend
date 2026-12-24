@@ -8,7 +8,7 @@ async function getEmployeeBundleByEmployeeId(employeeId) {
         RTRIM(U.MobileNo) AS mobile_number,
         U.Email AS email,
         E.aadhaar_encrypted, E.pan_encrypted, E.dob, E.retirement_date,
-        E.designation, E.pension_type, E.department, E.status, E.inactive_reason, E.gender,
+        E.designation, E.pension_type, E.department, E.status, E.inactive_reason, E.status_changed_at, E.gender,
         ISNULL(E.is_married_after_60, 0) AS is_married_after_60,
         E.marriage_date
      FROM dbo.employees AS E
@@ -58,10 +58,10 @@ async function getEmployeeBundleByEmployeeId(employeeId) {
   };
 }
 
-async function getApplicationForYear(employeeId, year) {
+async function getApplicationForYear(employeeId, year, userId = null) {
   const result = await query(
     `SELECT TOP 1
-        Id, APPLICATION_ID, employee_id, application_date, verification_year,
+        Id, APPLICATION_ID, employee_id, applicant_user_id, application_date, verification_year,
         employment_status, remarriage_status, remarriage_date, certificate_declaration,
         aadhaar_verification_status, verification_date, aadhaar_unverified_reason,
         application_approved_date, application_status, rejection_reason,
@@ -70,8 +70,9 @@ async function getApplicationForYear(employeeId, year) {
      WHERE employee_id = @EmployeeId
        AND verification_year = @Year
        AND ISNULL(application_status, '') <> 'CANCELLED'
+       AND (@UserId IS NULL OR applicant_user_id IS NULL OR applicant_user_id = @UserId)
      ORDER BY Id DESC`,
-    { EmployeeId: employeeId, Year: year }
+    { EmployeeId: employeeId, Year: year, UserId: userId }
   );
   return (result.recordset && result.recordset[0]) || null;
 }
@@ -215,6 +216,16 @@ async function listMobileChangeRequestsByEmpId(empId) {
   return result.recordset || [];
 }
 
+async function hasConflictingPendingMobileRequest(newMobileNumber) {
+  const result = await query(
+    `SELECT TOP 1 ChangeRequestID, EmpId
+     FROM dbo.change_request
+     WHERE RTRIM(NewNumber) = @NewNumber AND Status IS NULL`,
+    { NewNumber: newMobileNumber }
+  );
+  return (result.recordset && result.recordset[0]) || null;
+}
+
 module.exports = {
   getEmployeeBundleByEmployeeId,
   getApplicationForYear,
@@ -222,4 +233,5 @@ module.exports = {
   isMobileUsedByAnotherUser,
   createMobileChangeRequest,
   listMobileChangeRequestsByEmpId,
+  hasConflictingPendingMobileRequest,
 };

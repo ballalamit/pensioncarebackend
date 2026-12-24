@@ -4,9 +4,7 @@ const {
   decryptText,
   generateOtpCode,
   maskAadhaar,
-  maskAccountNumber,
   maskMobile,
-  maskPan,
 } = require('../../core/utils/crypto.util');
 const { calculateAge, formatDisplayDate } = require('../../core/utils/date.util');
 const authRepository = require('../auth/auth.repository');
@@ -50,7 +48,7 @@ function formatProfileResponse(bundle, settings, user) {
     nomineeIneligibleReason: eligibility.reason,
     gender: emp.gender || '',
     maskedAadhaar: maskAadhaar(rawAadhaar),
-    panNumber: rawPan ? maskPan(rawPan) : '',
+    panNumber: rawPan || '',
     department: emp.department || 'MMRDA',
     designation: emp.designation || '',
     retirementDate: formatDisplayDate(emp.retirement_date),
@@ -60,7 +58,7 @@ function formatProfileResponse(bundle, settings, user) {
     bank: bank
       ? {
           accountHolderName: bank.account_holder_name || emp.employee_name,
-          accountNumberMasked: maskAccountNumber(rawAccount),
+          accountNumberMasked: rawAccount || '',
           accountNumber: rawAccount || '',
           bankName: bank.bank_name || '',
           branchName: bank.branch_name || '',
@@ -125,7 +123,8 @@ async function getDashboard(user) {
 
   const currentApp = await pensionerRepository.getApplicationForYear(
     user.employeeId,
-    windowInfo.year
+    windowInfo.year,
+    user.userId
   );
 
   return {
@@ -192,6 +191,14 @@ async function sendChangeMobileOtp(user, newMobileNumber) {
       'MOBILE_ALREADY_IN_USE'
     );
   }
+  const pendingDup = await pensionerRepository.hasConflictingPendingMobileRequest(newMobileNumber);
+  if (pendingDup) {
+    throw new AppError(
+      'A pending mobile number change request already exists for this number.',
+      409,
+      'PENDING_CHANGE_REQUEST_EXISTS'
+    );
+  }
 
   const recentCount = await authRepository.countRecentOtps(newMobileNumber, 1);
   if (recentCount >= env.auth.otpHourlyLimit) {
@@ -230,6 +237,14 @@ async function verifyAndSubmitMobileChange(user, { newMobileNumber, otp }) {
       'This mobile number is already registered with another user.',
       409,
       'MOBILE_ALREADY_IN_USE'
+    );
+  }
+  const pendingDup = await pensionerRepository.hasConflictingPendingMobileRequest(newMobileNumber);
+  if (pendingDup) {
+    throw new AppError(
+      'A pending mobile number change request already exists for this number.',
+      409,
+      'PENDING_CHANGE_REQUEST_EXISTS'
     );
   }
 

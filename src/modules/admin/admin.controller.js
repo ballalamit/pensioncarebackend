@@ -51,6 +51,11 @@ const listEmployees = asyncHandler(async (req, res) => {
   return sendSuccess(res, { data: data.items, meta: data.pagination });
 });
 
+const getEmployeeDetail = asyncHandler(async (req, res) => {
+  const data = await adminService.getEmployeeDetail(req.params.employeeId);
+  return sendSuccess(res, { data });
+});
+
 const upsertEmployee = asyncHandler(async (req, res) => {
   const data = await adminService.upsertEmployee(req.user, req.body);
   return sendSuccess(res, {
@@ -139,6 +144,7 @@ module.exports = {
   listChangeRequests,
   reviewChangeRequest,
   listEmployees,
+  getEmployeeDetail,
   upsertEmployee,
   setEmployeeStatus,
   listUsers,

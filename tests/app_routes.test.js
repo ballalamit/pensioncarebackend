@@ -78,6 +78,26 @@ function createMockPool({ forceWindowOpen = 'true' } = {}) {
           }
 
           if (q.includes('FROM dbo.users AS U') && q.includes('RTRIM(U.MobileNo) = @MobileNo')) {
+            if (inputs.MobileNo === '9876543211') {
+              return {
+                recordset: [
+                  {
+                    UserID: 30,
+                    FullName: 'Admin User',
+                    EmployeeId: 'ADM-001',
+                    MobileNo: '9876543211',
+                    Email: 'admin@mmrda.gov.in',
+                    UserGroupID: 1,
+                    UserGroupName: 'Admin',
+                    RoleCode: 'ADMIN',
+                    IsCreateUserAllow: true,
+                    IsDashboardAllow: true,
+                    IsEntryAllow: true,
+                    EmpNumericId: null,
+                  },
+                ],
+              };
+            }
             if (inputs.MobileNo === '9123456789') {
               return {
                 recordset: [
@@ -190,6 +210,27 @@ function createMockPool({ forceWindowOpen = 'true' } = {}) {
           }
 
           if (q.includes('FROM dbo.users AS U') && q.includes('WHERE U.UserID = @UserID')) {
+            if (inputs.UserID === 30) {
+              return {
+                recordset: [
+                  {
+                    UserID: 30,
+                    FullName: 'Admin User',
+                    MobileNo: '9876543211',
+                    EmployeeId: 'ADM-001',
+                    Email: 'admin@mmrda.gov.in',
+                    UserGroupID: 1,
+                    UserGroupName: 'Admin',
+                    RoleCode: 'ADMIN',
+                    IsCreateUserAllow: true,
+                    IsDashboardAllow: true,
+                    IsEntryAllow: true,
+                    EmpNumericId: null,
+                    EmpStatus: null,
+                  },
+                ],
+              };
+            }
             if (inputs.UserID === 1) {
               return {
                 recordset: [
@@ -401,7 +442,25 @@ function createMockPool({ forceWindowOpen = 'true' } = {}) {
             return { recordset: state.application ? [state.application] : [] };
           }
 
+          if (q.includes('FROM dbo.user_group') && q.includes('WHERE UserGroupID = @GroupId')) {
+            if (inputs.GroupId === 2) {
+              return {
+                recordset: [
+                  { UserGroupID: 2, UserGroupName: 'User', RoleCode: 'USER', IsCreateUserAllow: false },
+                ],
+              };
+            }
+            return {
+              recordset: [
+                { UserGroupID: 1, UserGroupName: 'Admin', RoleCode: 'ADMIN', IsCreateUserAllow: true },
+              ],
+            };
+          }
+
           if (q.includes('FROM dbo.employees')) {
+            if (inputs.EmployeeId && inputs.EmployeeId !== 'EMP-000001') {
+              return { recordset: [] };
+            }
             return {
               recordset: [
                 {
@@ -655,4 +714,78 @@ test('End-to-end auth, refresh, FAQs, window guard, form confirm, Aadhaar QR, su
     headers: { Authorization: `Bearer ${userToken}` },
   });
   assert.equal(pensionerDelNominee.status, 403);
+
+  // 8. Admin Employee Detail endpoint (role guard, 200 detail, 404 not found)
+  const forbiddenEmpDetail = await fetch(`${baseUrl}/api/v1/admin/employees/EMP-000001`, {
+    headers: { Authorization: `Bearer ${userToken}` },
+  });
+  assert.equal(forbiddenEmpDetail.status, 403);
+
+  const adminVerifyRes = await fetch(`${baseUrl}/api/v1/auth/verify-otp`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ mobileNumber: '9876543211', otp: '123456' }),
+  });
+  assert.equal(adminVerifyRes.status, 200);
+  const adminToken = (await adminVerifyRes.json()).data.accessToken;
+
+  const empDetailRes = await fetch(`${baseUrl}/api/v1/admin/employees/EMP-000001`, {
+    headers: { Authorization: `Bearer ${adminToken}` },
+  });
+  assert.equal(empDetailRes.status, 200);
+  const empDetailJson = await empDetailRes.json();
+  assert.equal(empDetailJson.data.employeeId, 'EMP-000001');
+  assert.equal(empDetailJson.data.employeeName, 'John Doe');
+  assert.ok(Array.isArray(empDetailJson.data.applications));
+  assert.ok(Array.isArray(empDetailJson.data.changeRequests));
+
+  const missingEmpRes = await fetch(`${baseUrl}/api/v1/admin/employees/UNKNOWN-ID`, {
+    headers: { Authorization: `Bearer ${adminToken}` },
+  });
+  assert.equal(missingEmpRes.status, 404);
+  assert.equal((await missingEmpRes.json()).code, 'EMPLOYEE_NOT_FOUND');
+
+  // 9. Immutable employeeId guard on edit + staff-only saveUser + Aadhaar lock on submitted app
+  const renameEmpRes = await fetch(`${baseUrl}/api/v1/admin/employees`, {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${adminToken}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      id: 1,
+      employeeId: 'EMP-CHANGED',
+      employeeName: 'John Doe',
+      mobileNumber: '9876543210',
+    }),
+  });
+  assert.equal(renameEmpRes.status, 400);
+  assert.equal((await renameEmpRes.json()).code, 'EMPLOYEE_ID_IMMUTABLE');
+
+  const invalidStaffRes = await fetch(`${baseUrl}/api/v1/admin/users`, {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${adminToken}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      targetUserId: 0,
+      fullName: 'Wrong Group User',
+      mobileNo: '9876501111',
+      userGroupId: 2,
+    }),
+  });
+  assert.equal(invalidStaffRes.status, 400);
+  assert.equal((await invalidStaffRes.json()).code, 'INVALID_STAFF_ROLE');
+
+  const lockedQrRes = await fetch(`${baseUrl}/api/v1/aadhaar/qr/generate`, {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${userToken}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({ applicationId: appNo }),
+  });
+  assert.equal(lockedQrRes.status, 409);
+  assert.equal((await lockedQrRes.json()).code, 'APPLICATION_LOCKED');
 });

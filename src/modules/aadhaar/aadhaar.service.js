@@ -13,6 +13,13 @@ async function generateQr(user, { applicationId }) {
   if (application.employee_id !== user.employeeId) {
     throw new AppError('You cannot verify an application owned by another employee.', 403, 'FORBIDDEN');
   }
+  if (['PENDING_APPROVAL', 'APPROVED'].includes(String(application.application_status || '').toUpperCase())) {
+    throw new AppError(
+      `Application is already ${application.application_status} and Aadhaar QR cannot be generated.`,
+      409,
+      'APPLICATION_LOCKED'
+    );
+  }
   if (application.aadhaar_verification_status === 'VERIFIED') {
     throw new AppError('Aadhaar is already verified for this application.', 409, 'ALREADY_VERIFIED');
   }
